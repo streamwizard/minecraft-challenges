@@ -12,7 +12,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "minecraft-but"
+rootProject.name = "minecraft-challenges"
 
 // Every folder in plugins/ or mods/ with a build.gradle.kts is picked up automatically.
 // Project path becomes :plugins:<folder> or :mods:<folder>.

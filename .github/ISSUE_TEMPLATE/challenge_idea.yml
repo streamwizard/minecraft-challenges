@@ -1,0 +1,39 @@
+name: Challenge idea
+description: 'Suggest a new "Minecraft, but..." challenge.'
+title: "[Challenge]: Minecraft, but "
+labels: ["challenge-idea"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Challenge title
+      placeholder: Minecraft, but every minute only blocks with a random letter survive
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rules
+      description: What happens, how often, and how you win or lose.
+      placeholder: |
+        - Every 60 seconds a random letter is picked
+        - Blocks whose name doesn't start with that letter disappear
+        - Beat the Ender Dragon to win
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Plugin or mod?
+      description: Not sure? Pick "Don't know". Paper plugins work with a normal client; Fabric mods can change visuals and the client.
+      options:
+        - Don't know
+        - Paper plugin (server only)
+        - Fabric mod (needs client changes)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where did you see it?
+      description: Link to a TikTok, YouTube video or stream, if any.
