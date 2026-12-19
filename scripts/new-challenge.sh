@@ -59,5 +59,21 @@ find "$dest" -type f -exec sed -i \
   -e "s|__TITLE__|$(esc "$title")|g" \
   {} +
 
+# Add to the challenges table in the root README
+kind=$([[ $type == paper ]] && echo "Paper plugin" || echo "Fabric mod")
+row="| [$title]($dest_dir/$slug) | $kind | 🚧 In progress | [Releases](https://github.com/streamwizard/minecraft-challenges/releases?q=$slug&expanded=true) |"
+if grep -q '<!-- challenges:end -->' "$root/README.md"; then
+  awk -v row="$row" '/<!-- challenges:end -->/ { print row } { print }' "$root/README.md" > "$root/README.md.tmp"
+  mv "$root/README.md.tmp" "$root/README.md"
+fi
+
+# Add to the "Which challenge?" dropdown of the bug report form
+bug_form="$root/.github/ISSUE_TEMPLATE/bug_report.yml"
+if [[ -f $bug_form ]]; then
+  awk -v opt="        - $slug" '/^        - Other \/ repo build$/ { print opt } { print }' "$bug_form" > "$bug_form.tmp"
+  mv "$bug_form.tmp" "$bug_form"
+fi
+
 echo "Created $dest_dir/$slug  (class $package.$class)"
+echo "Added to README.md and the bug report form"
 echo "Build:  ./gradlew :$dest_dir:$slug:build"

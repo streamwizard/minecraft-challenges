@@ -2,6 +2,8 @@
 
 **Type:** Paper plugin · **Folder:** `plugins/random-letter-blocks`
 
+**Download:** [releases](https://github.com/streamwizard/minecraft-challenges/releases?q=random-letter-blocks&expanded=true)
+
 ## Challenge rules
 
 Every minute a random letter (A–Z) is picked. When the timer runs out, every block

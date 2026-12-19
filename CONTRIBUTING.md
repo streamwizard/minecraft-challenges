@@ -26,8 +26,7 @@ Then:
 
 1. Write the rules in the challenge's `README.md`.
 2. Build the logic and test it with `./gradlew :plugins:<slug>:runServer` (or `:mods:<slug>:runClient`).
-3. Add a row to the **Challenges** table in the root `README.md`.
-4. Open a pull request.
+3. Open a pull request. (The script already added your challenge to the root README table and the bug report form.)
 
 ## Conventions
 
@@ -38,4 +37,10 @@ Then:
 
 ## Releases
 
-Maintainers tag `vX.Y.Z` on `main`. The release workflow builds every challenge and attaches the jars.
+Maintainers release one challenge at a time from `main`:
+
+```bash
+scripts/release.sh <slug> <new-version>
+```
+
+The tag is `<slug>/v<version>` and must match `version` in the challenge's `build.gradle.kts`; the release workflow fails otherwise. Preview the notes without tagging anything remote: `scripts/ci/release-prepare.sh <slug>/v<version> /tmp/release` (needs a local tag).

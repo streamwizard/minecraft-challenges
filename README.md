@@ -17,15 +17,17 @@ Every "Minecraft, but..." challenge we play, as a Paper plugin or Fabric mod. On
 
 ## Challenges
 
-| Challenge | Type | Status |
-|---|---|---|
-| [Minecraft, but every minute only blocks with a random letter survive](plugins/random-letter-blocks) | Paper plugin | 🚧 Scaffold |
+<!-- challenges:start (scripts/new-challenge.sh adds rows here) -->
+| Challenge | Type | Status | Download |
+|---|---|---|---|
+| [Minecraft, but every minute only blocks with a random letter survive](plugins/random-letter-blocks) | Paper plugin | 🚧 In progress | [Releases](https://github.com/streamwizard/minecraft-challenges/releases?q=random-letter-blocks&expanded=true) |
+<!-- challenges:end -->
 
 Have an idea? [Suggest a challenge](https://github.com/streamwizard/minecraft-challenges/issues/new?template=challenge_idea.yml).
 
 ## Download
 
-Grab the jars from the [latest release](https://github.com/streamwizard/minecraft-challenges/releases), or the `challenges` artifact of any [build run](https://github.com/streamwizard/minecraft-challenges/actions/workflows/build.yml).
+Every challenge has its own releases: use the **Releases** link in the table above, or browse [all releases](https://github.com/streamwizard/minecraft-challenges/releases). Untested builds of `main` are attached to each [build run](https://github.com/streamwizard/minecraft-challenges/actions/workflows/build.yml) as the `challenges` artifact (GitHub login needed).
 
 - **Paper plugin:** drop the jar in your server's `plugins/` folder. Players join with a normal Minecraft 26.4.1 client.
 - **Fabric mod:** drop the jar in `mods/` together with [Fabric API](https://modrinth.com/mod/fabric-api).
@@ -37,6 +39,7 @@ plugins/<slug>/              Paper server plugins
 mods/<slug>/                 Fabric mods (client and/or server)
 templates/                   starting point for new challenges
 scripts/new-challenge.sh     create a challenge from a template
+scripts/release.sh           release one challenge
 scripts/make-banner.py       regenerate the README banner
 build-logic/                 shared Gradle conventions (challenge.paper-plugin, challenge.fabric-mod)
 gradle/libs.versions.toml    Minecraft, Paper and Fabric versions for the whole repo
@@ -58,7 +61,7 @@ scripts/new-challenge.sh paper no-jumping "Minecraft, but you can't jump"
 scripts/new-challenge.sh fabric tiny-world "Minecraft, but the world is tiny"
 ```
 
-A new challenge gets a README, a main class, and (Paper) a `/challenge start|stop` command. Add it to the table above.
+A new challenge gets a README, a main class, and (Paper) a `/challenge start|stop` command. The script also adds it to the table above and to the bug report form.
 
 ### Build
 
@@ -81,7 +84,18 @@ Bump the versions in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). E
 
 ## Releases
 
-Push a tag like `v0.1.0` and GitHub Actions builds every challenge and publishes the jars as a GitHub release.
+Each challenge is released on its own, with a tag like `random-letter-blocks/v0.1.0`:
+
+```bash
+scripts/release.sh random-letter-blocks 0.2.0
+```
+
+That bumps the version, tags it, shows the release notes and pushes after you confirm. GitHub Actions then builds only that challenge and publishes the jar as a GitHub release. A version with a dash (`0.2.0-beta.1`) becomes a pre-release.
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| [Build](.github/workflows/build.yml) | push to `main`, pull requests, manual | builds every challenge (unchanged ones come from the cache), uploads jars as an artifact |
+| [Release](.github/workflows/release.yml) | tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release |
 
 ## Contributing
 
