@@ -4,7 +4,7 @@ Thanks for helping out. New challenges, fixes and ideas are all welcome.
 
 ## Ideas
 
-No code needed: [open a challenge idea](https://github.com/streamwizard/minecraft-challenges/issues/new?template=challenge_idea.yml) or post it in [Discord](https://discord.streamwizard.org).
+No code needed: [open a challenge idea](https://github.com/streamwizard/minecraft-challenges/issues/new?template=challenge_idea.yml) or open a ticket in [Discord](https://discord.streamwizard.org).
 
 ## Setup
 
