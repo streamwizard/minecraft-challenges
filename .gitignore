@@ -31,3 +31,6 @@ Thumbs.db
 /dev/.env
 /dev/data/
 /dev/staging/
+
+# Private maintainer notes for AI agents
+CLAUDE.local.md

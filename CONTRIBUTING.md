@@ -44,45 +44,4 @@ Then:
 
 ## Releases
 
-Merging a PR that changes a challenge's `version` releases it. Nothing else releases.
-
-```bash
-scripts/release.sh <slug> <new-version>   # opens that PR for you
-```
-
-- New challenges start at `0.0.0`, which means "not released yet". Pick the first real version (`0.1.0`, `1.0.0`) when it's ready.
-- After the merge, the Auto release workflow tags `<slug>/v<version>` and runs Release. Watch it under Actions.
-- Release tags can't be moved or deleted, so a bad release is fixed with a new version, not by retagging. If a release run fails after tagging, re-run the failed jobs.
-
-## Publishing to Hangar, Modrinth and CurseForge
-
-Every release goes to GitHub. It also goes to these platforms when the challenge has a project there:
-
-| Type | Platforms |
-|---|---|
-| Paper plugin | Hangar, Modrinth |
-| Fabric mod | Modrinth, CurseForge |
-
-To turn a platform on for a challenge:
-
-1. Create the project on the platform, under the StreamWizard organization (Modrinth: `streamwizard`, Hangar: `streamwizard`). CurseForge has no organizations, so it goes on the StreamWizard account. Use the challenge's `assets/icon.png` and `assets/gallery.png`.
-2. Put its id in the challenge's `gradle.properties` (`hangar.id`, `modrinth.id`, `curseforge.id`) and merge that in a PR.
-
-A blank id means that platform is skipped. Hangar pre-releases (`1.2.0-beta.1`) go to a `Beta` channel, so create that channel on the Hangar project first.
-
-The release workflow's `platforms` job uploads the exact jar and notes from the GitHub release. API tokens are secrets in the `release` environment, which only `<challenge>/v*` tags can use:
-
-| Secret | Platform | Notes |
-|---|---|---|
-| `MODRINTH_TOKEN` | Modrinth | Personal access token: create versions, read projects/versions/user/orgs. Expires 2027-12-19. |
-| `CURSEFORGE_TOKEN` | CurseForge | Author API token from legacy.curseforge.com/account/api-tokens |
-| `HANGAR_API_KEY` | Hangar | API key with "create version" permission |
-
-Check what would be uploaded without uploading anything:
-
-```bash
-./gradlew :plugins:<slug>:publishChallenge -PpublishDryRun
-```
-
-(Hangar has no dry run, so it's skipped unless its id is set.)
-
+Maintainers release challenges. Merging a PR that changes a challenge's `version` publishes that challenge, so don't change a version in your PR unless a maintainer asks. New challenges stay at `0.0.0` (not released yet).
