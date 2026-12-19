@@ -15,7 +15,7 @@
 
 ## About
 
-**StreamWizard** makes open source tools for Twitch streamers: cloud OBS for IRL, overlays, clips, VOD clipping and analytics. Built by a streamer in the Netherlands since 2024. Check it out at [streamwizard.org](https://streamwizard.org).
+**StreamWizard** makes open source tools for Twitch streamers: cloud OBS for IRL, overlays, clips, VOD clipping and analytics. And now Minecraft challenges too. Built by a streamer in the Netherlands since 2024. Check it out at [streamwizard.org](https://streamwizard.org).
 
 This repo is the Minecraft side of StreamWizard. Every "Minecraft, but..." challenge we build lives here, ready to drop on your own server. They're made for streams: rules you can explain to chat in one sentence, a start and stop command, and settings you can tweak in one file.
 
