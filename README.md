@@ -42,7 +42,6 @@ scripts/new-challenge.sh     create a challenge from a template
 scripts/release.sh           open a version-bump PR (merging it releases)
 scripts/dev-server.sh        local test server in Docker
 dev/compose.yaml             the Docker test servers (Paper, Fabric)
-scripts/make-brand-images.py regenerate the banner, avatar and challenge images
 build-logic/                 shared Gradle conventions (challenge.paper-plugin, challenge.fabric-mod)
 gradle/libs.versions.toml    Minecraft, Paper and Fabric versions for the whole repo
 ```
