@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.support.serviceOf
+
 // Convention for every Paper plugin in plugins/.
 // Usage in a plugin's build.gradle.kts:  plugins { id("challenge.paper-plugin") }
 
@@ -19,6 +21,20 @@ repositories {
 
 dependencies {
     compileOnly(libs.findLibrary("paper-api").get())
+    // Shared code (shared/paper): the /challenge command, settings, intro, safe respawn, ...
+    implementation(project(":shared:paper"))
+}
+
+// Build the shared code into this plugin's jar, so a challenge is still one jar to install.
+// Not relocated: Paper loads a plugin's own classes first, so two challenges on one server
+// each use their own copy.
+val archives = serviceOf<ArchiveOperations>()
+tasks.jar {
+    val runtime = configurations.runtimeClasspath
+    dependsOn(runtime)
+    from(runtime.map { files -> files.map { archives.zipTree(it) } }) {
+        exclude("META-INF/**")
+    }
 }
 
 java {

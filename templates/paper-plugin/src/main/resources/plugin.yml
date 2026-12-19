@@ -3,3 +3,7 @@ version: '${version}'
 main: __PACKAGE__.__CLASS__
 api-version: '${minecraftVersion}'
 description: "__TITLE__"
+permissions:
+  challenge.admin:
+    description: "Use /challenge: start, stop, settings, reset and test"
+    default: op
