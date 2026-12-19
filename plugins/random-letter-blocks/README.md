@@ -26,7 +26,7 @@ Spectators are left alone. Everyone else wipes their own chunk.
 
 Run one challenge per server: every challenge uses `/challenge`. The scoreboard takes over the sidebar, so turn it off (`/challenge set effects scoreboard off`) if you use another scoreboard plugin.
 
-Died? You respawn on solid ground near your spawn point, not above a wiped chunk. If there's no ground nearby, you get a glass block to stand on.
+Died? You respawn on the nearest real land, not above a wiped chunk. You lost your items, so a block in the middle of a hole wouldn't help.
 
 ## Commands
 
@@ -121,9 +121,9 @@ You can also edit `plugins/RandomLetterBlocks/config.yml` by hand. Hand edits ap
 | Setting | Default | What it does | `config.yml` key |
 |---|---|---|---|
 | `enabled` | `on` | Respawn on solid ground, not above a wiped chunk | `safe-respawn.enabled` |
-| `search-radius` | `48` | How far to look for ground, in blocks | `safe-respawn.search-radius` |
+| `search-radius` | `256` | How far to look for land, in blocks. The nearest land wins | `safe-respawn.search-radius` |
 
-No ground nearby? You get a block to stand on: `safe-respawn.platform-block` in `config.yml` (default `glass`).
+No land at all within `search-radius`? Then, as a last resort, you get a block to stand on: `safe-respawn.platform-block` in `config.yml` (default `glass`).
 
 ## Test locally
 

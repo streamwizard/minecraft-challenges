@@ -140,7 +140,7 @@ public abstract class ChallengePlugin extends JavaPlugin implements Listener {
     /** Solid ground near this spot, using the safe-respawn settings. The spot itself if it's off. */
     private Location safeSpot(Location spot) {
         if (!getConfig().getBoolean("safe-respawn.enabled", true)) return spot;
-        int radius = Math.max(0, getConfig().getInt("safe-respawn.search-radius", 48));
+        int radius = Math.max(0, getConfig().getInt("safe-respawn.search-radius", 256));
         Material platform = Material.matchMaterial(getConfig().getString("safe-respawn.platform-block", "glass"));
         if (platform == null || !platform.isBlock()) platform = Material.GLASS;
         return SafeSpawn.find(spot, radius, platform);

@@ -20,12 +20,18 @@ public final class SafeSpawn {
 
     /** Blocks between sample columns. Smaller finds more spots, but checks more. */
     private static final int STEP = 2;
+    /** Beyond this distance, check one column per chunk (every 16 blocks): fewer chunks to load. */
+    private static final int FINE_RADIUS = 32;
+    private static final int COARSE_STEP = 16;
 
     private SafeSpawn() {}
 
     /**
-     * Returns the spawn point itself if it's safe, else the nearest safe spot within the radius,
-     * else a one-block platform at the spawn point.
+     * Returns the spawn point itself if it's safe, else the nearest real land within the radius
+     * (a player who just died has no items, so a block in the middle of a hole doesn't help),
+     * else, as a last resort, a one-block platform at the spawn point.
+     *
+     * <p>Close by every 2 blocks, further away once per chunk, nearest first.
      */
     public static Location find(Location spawn, int searchRadius, Material platform) {
         World world = spawn.getWorld();
@@ -34,8 +40,9 @@ public final class SafeSpawn {
         int cx = spawn.getBlockX();
         int cz = spawn.getBlockZ();
         // Square rings around the spawn point, nearest first
-        for (int r = STEP; r <= searchRadius; r += STEP) {
-            for (int i = -r; i <= r; i += STEP) {
+        for (int r = STEP; r <= searchRadius; r += r < FINE_RADIUS ? STEP : COARSE_STEP) {
+            int step = r < FINE_RADIUS ? STEP : COARSE_STEP;
+            for (int i = -r; i <= r; i += step) {
                 Location found = column(world, cx + i, cz - r, spawn);
                 if (found == null) found = column(world, cx + i, cz + r, spawn);
                 if (found == null && i != -r && i != r) found = column(world, cx - r, cz + i, spawn);
@@ -44,7 +51,7 @@ public final class SafeSpawn {
             }
         }
 
-        // Nothing nearby: build a platform at the spawn point
+        // No land anywhere within the radius: a platform at the spawn point, as a last resort
         // A spawn point at the bottom of the void is no use: go to sea level
         int y = spawn.getBlockY() <= world.getMinHeight() + 1 ? world.getSeaLevel() : spawn.getBlockY();
         Block ground = world.getBlockAt(cx, y - 1, cz);

@@ -14,8 +14,8 @@ public final class SharedSettings {
     public static final List<Setting> ALL = List.of(
             Setting.onOff(GENERAL, "intro", "intro", "Welcome message for ops: the rules on their first join, start buttons on every join"),
             Setting.onOff(RESPAWN, "enabled", "safe-respawn.enabled", "Respawn on solid ground, not above a hole"),
-            Setting.number(RESPAWN, "search-radius", "safe-respawn.search-radius", "How far to look for ground on respawn, in blocks", 0,
-                    "16|Close by", "48|Default", "96|Far"));
+            Setting.number(RESPAWN, "search-radius", "safe-respawn.search-radius", "How far to look for land on respawn, in blocks", 0,
+                    "64|Close by", "256|Default", "512|Far. Loads more chunks"));
 
     private SharedSettings() {}
 }

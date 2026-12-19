@@ -75,9 +75,10 @@ intro: true
 # Respawn on solid ground, not above a wiped chunk.
 safe-respawn:
   enabled: true
-  # How far from the respawn point to look for solid ground, in blocks.
-  search-radius: 48
-  # No ground found: put this block under the player.
+  # How far from the respawn point to look for land, in blocks. Close by every 2 blocks,
+  # further away once per chunk. The nearest land wins.
+  search-radius: 256
+  # Only if there's no land within search-radius: put this block under the player.
   platform-block: glass
 
 # Seconds left (while the letter is shown) when players get a countdown warning.

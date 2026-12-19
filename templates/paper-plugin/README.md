@@ -31,7 +31,7 @@ Change them in game with `/challenge set`, or edit [`config.yml`](src/main/resou
 | `game seconds` | `60` | Seconds between events | `seconds` |
 | `general intro` | `on` | Welcome message for ops: the rules on their first join, start buttons on every join | `intro` |
 | `respawn enabled` | `on` | Respawn on solid ground, not above a hole | `safe-respawn.enabled` |
-| `respawn search-radius` | `48` | How far to look for ground, in blocks | `safe-respawn.search-radius` |
+| `respawn search-radius` | `256` | How far to look for land, in blocks. The nearest land wins | `safe-respawn.search-radius` |
 
 ## Test locally
 
