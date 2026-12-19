@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Regenerate the README banner: python3 scripts/make-banner.py"""
-import random, sys, pathlib
+import base64, random, sys, pathlib
 random.seed(26)
 W, H, B = 1280, 400, 40          # width, height, block size
 cols = W // B
 ground_top = H - 3 * B           # 3 rows of terrain
 out = []
 a = out.append
-a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Minecraft, but... challenge plugins and mods by StreamWizard">')
+a(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Minecraft, but... challenge plugins and mods by StreamWizard">')
 a('<defs>')
 a('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#1a2029"/></linearGradient>')
 a('<clipPath id="r"><rect width="%d" height="%d" rx="18"/></clipPath>' % (W, H))
@@ -73,6 +73,13 @@ for label, fill in [('Paper', '#2f6fde'), ('Fabric', '#c2a073'), ('MC 26.4.1', '
     a(f'<rect x="{px}" y="200" width="{w}" height="32" rx="16" fill="{fill}" fill-opacity=".16" stroke="{fill}" stroke-opacity=".7"/>')
     a(f'<text x="{px + w/2}" y="221" text-anchor="middle" font-family="{font}" font-weight="700" font-size="15" fill="#e6edf3">{label}</text>')
     px += w + 10
-a(f'<text x="{W-60}" y="56" text-anchor="end" font-family="{font}" font-weight="700" font-size="18" fill="#9aa4b2">by <tspan fill="#ffffff">StreamWizard</tspan></text>')
+# StreamWizard logo, embedded so it renders inside GitHub's <img> sandbox
+logo_png = pathlib.Path(__file__).resolve().parent.parent / '.github/assets/streamwizard-logo.png'
+logo = base64.b64encode(logo_png.read_bytes()).decode()
+L = 84
+lx, ly = W - 52 - L, 16
+a(f'<image x="{lx}" y="{ly}" width="{L}" height="{L}" href="data:image/png;base64,{logo}" xlink:href="data:image/png;base64,{logo}"/>')
+a(f'<text x="{lx-14}" y="{ly+38}" text-anchor="end" font-family="{font}" font-weight="600" font-size="14" fill="#9aa4b2">by</text>')
+a(f'<text x="{lx-14}" y="{ly+62}" text-anchor="end" font-family="{font}" font-weight="800" font-size="22" fill="#ffffff">StreamWizard</text>')
 a('</g></svg>')
 open(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / '.github/assets/banner.svg', 'w').write('\n'.join(out))
