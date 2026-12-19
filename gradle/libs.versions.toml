@@ -8,6 +8,8 @@ fabric-loader = "0.20.1"
 fabric-api = "0.170.0+26.4.1"
 fabric-loom = "1.20.2"
 run-paper = "3.1.0"
+mod-publish = "2.2.1"
+hangar-publish = "0.1.4"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
@@ -17,3 +19,5 @@ fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fab
 # Gradle plugins, used by build-logic
 fabric-loom-plugin = { module = "net.fabricmc:fabric-loom", version.ref = "fabric-loom" }
 run-paper-plugin = { module = "xyz.jpenilla:run-task", version.ref = "run-paper" }
+mod-publish-plugin = { module = "me.modmuss50:mod-publish-plugin", version.ref = "mod-publish" }
+hangar-publish-plugin = { module = "io.papermc:hangar-publish-plugin", version.ref = "hangar-publish" }

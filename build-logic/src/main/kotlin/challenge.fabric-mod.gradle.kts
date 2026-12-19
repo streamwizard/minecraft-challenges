@@ -5,6 +5,7 @@
 plugins {
     java
     id("net.fabricmc.fabric-loom")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -55,4 +56,52 @@ tasks.register<Copy>("dist") {
     description = "Copy this challenge's jar to <root>/build/dist"
     from(tasks.jar)
     into(rootProject.layout.buildDirectory.dir("dist/mods"))
+}
+
+// ---- Publishing: Modrinth + CurseForge ---------------------------------------------------
+// Project ids live in the challenge's gradle.properties (modrinth.id, curseforge.id).
+// A blank id skips that platform.
+
+reproducibleArchives()
+
+publishMods {
+    file = releaseJar()
+    changelog = releaseNotes()
+    modLoaders.add("fabric")
+    dryRun = publishDryRun()
+
+    platformId("modrinth.id")?.let { id ->
+        modrinth {
+            projectId = id
+            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+            minecraftVersions.add(minecraftVersion)
+            requires("fabric-api")
+        }
+    }
+    platformId("curseforge.id")?.let { id ->
+        curseforge {
+            projectId = id
+            accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+            minecraftVersions.add(minecraftVersion)
+            client = true
+            server = true
+            requires("fabric-api")
+        }
+    }
+}
+
+// Version-dependent settings: a challenge sets `version` after the plugins block, so wait for it.
+afterEvaluate {
+    val v = project.version.toString()
+    publishMods {
+        version = v
+        displayName = v
+        type = when (releaseTypeName(v)) { "ALPHA" -> ALPHA; "BETA" -> BETA; else -> STABLE }
+    }
+}
+
+tasks.register("publishChallenge") {
+    group = "publishing"
+    description = "Publish this mod to every platform it has a project id for"
+    dependsOn("publishMods")
 }

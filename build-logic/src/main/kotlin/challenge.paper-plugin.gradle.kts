@@ -4,6 +4,8 @@
 plugins {
     java
     id("xyz.jpenilla.run-paper")
+    id("me.modmuss50.mod-publish-plugin")
+    id("io.papermc.hangar-publish-plugin")
 }
 
 val libs = the<VersionCatalogsExtension>().named("libs")
@@ -49,4 +51,62 @@ tasks.register<Copy>("dist") {
     description = "Copy this challenge's jar to <root>/build/dist"
     from(tasks.jar)
     into(rootProject.layout.buildDirectory.dir("dist/plugins"))
+}
+
+// ---- Publishing: Hangar + Modrinth -------------------------------------------------------
+// Project ids live in the challenge's gradle.properties (hangar.id, modrinth.id).
+// A blank id skips that platform.
+
+reproducibleArchives()
+
+publishMods {
+    file = releaseJar()
+    changelog = releaseNotes()
+    modLoaders.addAll("paper", "purpur")
+    dryRun = publishDryRun()
+
+    platformId("modrinth.id")?.let { id ->
+        modrinth {
+            projectId = id
+            accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+            minecraftVersions.add(minecraftVersion)
+        }
+    }
+}
+
+val hangarId = platformId("hangar.id")
+
+// Version-dependent settings: a challenge sets `version` after the plugins block, so wait for it.
+afterEvaluate {
+    val v = project.version.toString()
+    publishMods {
+        version = v
+        displayName = v
+        type = when (releaseTypeName(v)) { "ALPHA" -> ALPHA; "BETA" -> BETA; else -> STABLE }
+    }
+    if (hangarId != null) {
+        hangarPublish {
+            publications.register("plugin") {
+                id = hangarId
+                version = v
+                // Pre-releases go to a "Beta" channel, which must exist on the Hangar project.
+                channel = if ('-' in v) "Beta" else "Release"
+                changelog = releaseNotes()
+                apiKey = providers.environmentVariable("HANGAR_API_KEY")
+                platforms {
+                    paper {
+                        jar = releaseJar()
+                        platformVersions = listOf(minecraftVersion)
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register("publishChallenge") {
+    group = "publishing"
+    description = "Publish this plugin to every platform it has a project id for"
+    dependsOn("publishMods")
+    if (hangarId != null) dependsOn("publishAllPublicationsToHangar")
 }
