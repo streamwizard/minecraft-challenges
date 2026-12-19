@@ -40,6 +40,8 @@ mods/<slug>/                 Fabric mods (client and/or server)
 templates/                   starting point for new challenges
 scripts/new-challenge.sh     create a challenge from a template
 scripts/release.sh           open a version-bump PR (merging it releases)
+scripts/dev-server.sh        local test server in Docker
+dev/compose.yaml             the Docker test servers (Paper, Fabric)
 scripts/make-brand-images.py regenerate the banner, avatar and challenge images
 build-logic/                 shared Gradle conventions (challenge.paper-plugin, challenge.fabric-mod)
 gradle/libs.versions.toml    Minecraft, Paper and Fabric versions for the whole repo
@@ -72,11 +74,25 @@ A new challenge gets a README, a main class, and (Paper) a `/challenge start|sto
 
 ### Test in game
 
+**In Docker** (Docker Desktop works). Builds the jars and starts a server with them:
+
 ```bash
-./gradlew :plugins:random-letter-blocks:runServer
+scripts/dev-server.sh paper                        # Paper + every plugin
+scripts/dev-server.sh paper random-letter-blocks   # Paper + one plugin
+scripts/dev-server.sh fabric                       # Fabric + every mod + Fabric API
+scripts/dev-server.sh paper --fresh                # new world
+scripts/dev-server.sh stop
 ```
 
-That starts a Paper server with the plugin in `plugins/<slug>/run/`. Connect to `localhost`. For mods use `:mods:<slug>:runClient` or `:mods:<slug>:runServer`.
+**Or straight from Gradle:**
+
+```bash
+./gradlew :plugins:random-letter-blocks:runServer
+./gradlew :mods:<slug>:runServer
+./gradlew :mods:<slug>:runClient
+```
+
+Both accept the Minecraft EULA for you and make you op. The first time, `dev-server.sh` asks for your Minecraft name and saves it in `dev/.env` (not committed). Connect to `localhost`.
 
 ### Update Minecraft
 

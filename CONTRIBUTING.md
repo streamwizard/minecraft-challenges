@@ -11,6 +11,9 @@ No code needed: [open a challenge idea](https://github.com/streamwizard/minecraf
 1. Install **JDK 25** (Gradle can also download it for you).
 2. Clone the repo and run `./gradlew build`.
 3. Open the folder in IntelliJ IDEA (recommended) as a Gradle project.
+4. Optional: Docker Desktop, for `scripts/dev-server.sh` test servers.
+
+Running a test server (Docker or `runServer`) accepts the [Minecraft EULA](https://www.minecraft.net/eula) for you.
 
 ## Add a challenge
 
@@ -25,7 +28,7 @@ scripts/new-challenge.sh paper <slug> "Minecraft, but ..."
 Then:
 
 1. Write the rules in the challenge's `README.md`.
-2. Build the logic and test it with `./gradlew :plugins:<slug>:runServer` (or `:mods:<slug>:runClient`).
+2. Build the logic and test it with `scripts/dev-server.sh paper <slug>` (or `./gradlew :plugins:<slug>:runServer`, `:mods:<slug>:runClient`).
 3. Open a pull request. (The script already added your challenge to the root README table and the bug report form.)
 
 ## Conventions
