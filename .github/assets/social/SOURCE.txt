@@ -1,0 +1,3 @@
+discord.png, github.png: Simple Icons (https://simpleicons.org), CC0-1.0.
+website.png: Lucide "globe" (https://lucide.dev), ISC.
+Rendered white at 96px.
