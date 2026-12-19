@@ -13,6 +13,12 @@
 
 "Minecraft, but..." challenges you can play with your friends or on stream. Each one is a Paper plugin or a Fabric mod. Free and open source.
 
+## About
+
+**StreamWizard** makes open source tools for Twitch streamers: cloud OBS for IRL, overlays, clips, VOD clipping and analytics. And now Minecraft challenges too. Built by a streamer in the Netherlands since 2024. Check it out at [streamwizard.org](https://streamwizard.org).
+
+This repo is the Minecraft side of StreamWizard. Every "Minecraft, but..." challenge we build lives here, ready to drop on your own server. They're made for streams: rules you can explain to chat in one sentence, a start and stop command, and settings you can tweak in one file.
+
 ## Challenges
 
 <!-- challenges:start (scripts/new-challenge.sh adds rows here) -->
@@ -23,7 +29,7 @@
 
 Click a challenge for its rules, commands and settings.
 
-Have an idea? [Suggest a challenge](https://github.com/streamwizard/minecraft-challenges/issues/new?template=challenge_idea.yml).
+Have an idea for a challenge? Open a ticket in our [Discord](https://discord.streamwizard.org).
 
 ## Download
 
@@ -60,9 +66,11 @@ Paper challenges all work the same way:
 
 You need op (or the `challenge.admin` permission) to use them. Settings like timers and radius are in the plugin's `config.yml`.
 
-## Help
+## Support and ideas
 
-Found a bug? [Report it](https://github.com/streamwizard/minecraft-challenges/issues/new?template=bug_report.yml). Questions? Ask in [Discord](https://discord.streamwizard.org).
+Questions, problems or a challenge idea? Open a ticket in our [Discord](https://discord.streamwizard.org): click **Create ticket** in the support channel, or type `/ticket new`. We reply there.
+
+Prefer GitHub? [Report a bug](https://github.com/streamwizard/minecraft-challenges/issues/new?template=bug_report.yml) or [suggest a challenge](https://github.com/streamwizard/minecraft-challenges/issues/new?template=challenge_idea.yml) as an issue.
 
 ## Contributing
 
