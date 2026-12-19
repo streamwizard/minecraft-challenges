@@ -33,6 +33,7 @@ Then:
 
 ## Conventions
 
+- Java only for plugin and mod code. (The `*.gradle.kts` build files are Kotlin, but that's just Gradle config.)
 - One challenge per folder. Shared code goes in `build-logic/` (build config), not copied between challenges.
 - Minecraft, Paper and Fabric versions live only in `gradle/libs.versions.toml`. Don't hardcode versions in a challenge.
 - Paper challenges use `/challenge start` and `/challenge stop`, so they all feel the same in game.

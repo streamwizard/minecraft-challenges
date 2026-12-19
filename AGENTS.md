@@ -18,7 +18,8 @@ Any folder in `plugins/` or `mods/` with a `build.gradle.kts` is part of the bui
 
 ## Stack
 
-- Minecraft 26.4.1, Java 25, Gradle 9 with the Kotlin DSL
+- Minecraft 26.4.1, Java 25. Plugins and mods are written in **Java only** (no Kotlin, Groovy or Scala in challenge code).
+- Build files use Gradle 9 with the Kotlin DSL (`*.gradle.kts`). That's build config only, not plugin code.
 - Paper API. Commands use Paper's Brigadier API (`LifecycleEvents.COMMANDS`), not `plugin.yml` commands.
 - Fabric Loader + Fabric API with Loom (`net.fabricmc.fabric-loom`). Minecraft 26.x is unobfuscated: use Mojang names, no mappings or remapping.
 - Plugins target Paper (and Purpur), not plain Spigot or Bukkit.
