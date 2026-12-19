@@ -6,13 +6,13 @@ Usage:
 
 What it syncs, from <category>/<slug>/:
   README.md          page text, the part between <!-- page:start --> and <!-- page:end -->
-  gradle.properties  modrinth.id, hangar.id, page.summary, page.categories,
-                     page.client-side, page.server-side
+  gradle.properties  modrinth.id, hangar.id, page.summary, page.categories
   assets/icon.png    Modrinth icon
   assets/gallery*.png  Modrinth gallery (first one is featured). Gallery images that
                      aren't in assets/ are removed.
 
-Modrinth: text, summary, categories, license, links, sides, icon, gallery.
+Modrinth: text, summary, categories, license, links, icon, gallery. Client/server side
+  is stored per version now and isn't synced.
   --submit-review submits a draft project for review (needs at least one version).
 Hangar: the main page text. Its icon, description and links have no public API.
 
@@ -198,21 +198,12 @@ def sync_modrinth(project_id, token, props, category, challenge_dir, body, sourc
     print(f"  {project['title']} ({project['status']})")
     would = "would " if dry_run else ""
 
-    if category == "plugins":
-        client_side, server_side = "unsupported", "required"
-    else:
-        client_side, server_side = "required", "optional"
-    client_side = props.get("page.client-side") or client_side
-    server_side = props.get("page.server-side") or server_side
-
     changes = {
         "body": body,
         "license_id": LICENSE,
         "source_url": source,
         "issues_url": f"https://github.com/{REPO}/issues",
         "discord_url": DISCORD,
-        "client_side": client_side,
-        "server_side": server_side,
     }
     if props.get("page.summary"):
         changes["description"] = props["page.summary"]
