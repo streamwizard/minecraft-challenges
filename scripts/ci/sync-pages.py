@@ -18,6 +18,9 @@ Hangar: the main page text. Its icon, description and links have no public API.
 
 Tokens come from MODRINTH_TOKEN and HANGAR_API_KEY. A platform without a project id
 or token is skipped. --dry-run only reads and prints what it would change.
+
+Logs: one line per API call (method, path, HTTP status, time; never tokens or query
+strings), and a summary table in the GitHub Actions run (GITHUB_STEP_SUMMARY).
 """
 
 import argparse
@@ -27,6 +30,7 @@ import os
 import posixpath
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -45,8 +49,49 @@ PAGE_START = "<!-- page:start -->"
 PAGE_END = "<!-- page:end -->"
 
 
+IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
+SUMMARY = []  # (platform, item, result) rows for the run summary
+CHALLENGE = ""
+
+
+def report(platform, item, result):
+    """Log a result and keep it for the run summary."""
+    print(f"  {platform} {item}: {result}")
+    SUMMARY.append((platform, item, result))
+
+
+def write_summary(error=None):
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    cell = lambda text: str(text).replace("|", "\\|").replace("\n", " ")
+    lines = [f"### Store pages: `{CHALLENGE}`", ""]
+    if error:
+        lines += [f"**Failed:** {cell(error)}", ""]
+    if SUMMARY:
+        lines += ["| Platform | What | Result |", "|---|---|---|"]
+        lines += [f"| {cell(p)} | {cell(i)} | {cell(r)} |" for p, i, r in SUMMARY]
+    with open(path, "a") as out:
+        out.write("\n".join(lines) + "\n\n")
+
+
+def group(title):
+    if IN_ACTIONS:
+        print(f"::endgroup::\n::group::{title}" if group.open else f"::group::{title}")
+        group.open = True
+    else:
+        print(title)
+
+
+group.open = False
+
+
 def fail(message):
+    if group.open:
+        print("::endgroup::")
+        group.open = False
     print(f"::error::{message}", file=sys.stderr)
+    write_summary(error=message)
     sys.exit(1)
 
 
@@ -113,16 +158,33 @@ def request(method, url, *, token=None, auth_scheme=None, body=None, content_typ
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    # Log the path only: query strings can hold secrets (Hangar's apiKey).
+    parsed = urllib.parse.urlsplit(url)
+    target = f"{parsed.netloc}{parsed.path}"
+    started = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
             raw = response.read()
             is_json = "json" in (response.headers.get("Content-Type") or "")
+            log_call(method, target, response.status, started, response.headers)
     except urllib.error.HTTPError as error:
+        log_call(method, target, error.code, started, error.headers)
         detail = error.read().decode(errors="replace")[:500]
-        fail(f"{method} {url.split('?')[0]} failed: HTTP {error.code} {detail}")
+        fail(f"{method} {target} failed: HTTP {error.code} {detail}")
+    except (urllib.error.URLError, TimeoutError) as error:
+        print(f"    {method} {target} -> no response ({time.monotonic() - started:.2f}s)")
+        fail(f"{method} {target} failed: {getattr(error, 'reason', error)}")
     if not raw:
         return None
     return json.loads(raw) if is_json else raw.decode(errors="replace")
+
+
+def log_call(method, target, status, started, headers):
+    line = f"    {method} {target} -> {status} ({time.monotonic() - started:.2f}s)"
+    remaining = headers.get("X-Ratelimit-Remaining") if headers else None
+    if remaining is not None:
+        line += f", rate limit left {remaining}"
+    print(line)
 
 
 def sha1(path):
@@ -131,8 +193,10 @@ def sha1(path):
 
 def sync_modrinth(project_id, token, props, category, challenge_dir, body, source, submit_review, dry_run):
     api = f"{MODRINTH_API}/project/{urllib.parse.quote(project_id)}"
+    group(f"Modrinth: {project_id}")
     project = request("GET", api, token=token)
-    print(f"Modrinth: {project['title']} ({project['status']})")
+    print(f"  {project['title']} ({project['status']})")
+    would = "would " if dry_run else ""
 
     if category == "plugins":
         client_side, server_side = "unsupported", "required"
@@ -163,20 +227,20 @@ def sync_modrinth(project_id, token, props, category, challenge_dir, body, sourc
         if (current_license if key == "license_id" else project.get(key)) != value
     }
     if diff:
-        print(f"  page: update {', '.join(sorted(diff))}")
         if not dry_run:
             request("PATCH", api, token=token, body=diff)
+        report("Modrinth", "page", f"{would}update {', '.join(sorted(diff))}")
     else:
-        print("  page: up to date")
+        report("Modrinth", "page", "up to date")
 
     icon = challenge_dir / "assets" / "icon.png"
     if icon.exists():
         if sha1(icon) in (project.get("icon_url") or ""):
-            print("  icon: up to date")
+            report("Modrinth", "icon", "up to date")
         else:
-            print("  icon: upload assets/icon.png")
             if not dry_run:
                 request("PATCH", f"{api}/icon?ext=png", token=token, body=icon.read_bytes(), content_type="image/png")
+            report("Modrinth", "icon", f"{would}upload assets/icon.png")
 
     images = sorted((challenge_dir / "assets").glob("gallery*.png"))
     if images:
@@ -185,40 +249,40 @@ def sync_modrinth(project_id, token, props, category, challenge_dir, body, sourc
         for item in existing:
             url = item.get("raw_url") or item.get("url") or ""
             if not any(digest in url for digest in wanted):
-                print(f"  gallery: remove {url}")
                 if not dry_run:
                     query = urllib.parse.urlencode({"url": item["url"]})
                     request("DELETE", f"{api}/gallery?{query}", token=token)
+                report("Modrinth", "gallery", f"{would}remove {url.rsplit('/', 1)[-1]} (not in assets/)")
         for digest, (index, image) in wanted.items():
             if any(digest in (item.get("raw_url") or item.get("url") or "") for item in existing):
-                print(f"  gallery: {image.name} up to date")
+                report("Modrinth", "gallery", f"{image.name} up to date")
                 continue
-            print(f"  gallery: upload {image.name}")
             if not dry_run:
                 query = urllib.parse.urlencode({"ext": "png", "featured": str(index == 0).lower(), "ordering": index})
                 request("POST", f"{api}/gallery?{query}", token=token, body=image.read_bytes(), content_type="image/png")
+            report("Modrinth", "gallery", f"{would}upload {image.name}")
 
     if submit_review:
         if project["status"] in ("draft", "rejected"):
-            print("  review: submit for review")
             if not dry_run:
                 request("PATCH", api, token=token, body={"status": "processing"})
+            report("Modrinth", "review", f"{would}submit for review")
         else:
-            print(f"  review: not needed ({project['status']})")
+            report("Modrinth", "review", f"not needed ({project['status']})")
 
 
 def sync_hangar(project_id, api_key, body, dry_run):
+    group(f"Hangar: {project_id}")
     auth = request("POST", f"{HANGAR_API}/authenticate?{urllib.parse.urlencode({'apiKey': api_key})}")
     token = auth["token"]
     slug = urllib.parse.quote(project_id)
     current = request("GET", f"{HANGAR_API}/pages/main/{slug}", token=token, auth_scheme="Bearer")
-    print(f"Hangar: {project_id}")
     if isinstance(current, str) and current.strip() == body.strip():
-        print("  page: up to date")
+        report("Hangar", "page", "up to date")
         return
-    print("  page: update main page")
     if not dry_run:
         request("PATCH", f"{HANGAR_API}/pages/editmain/{slug}", token=token, auth_scheme="Bearer", body={"content": body})
+    report("Hangar", "page", f"{'would ' if dry_run else ''}update main page")
 
 
 def main():
@@ -230,7 +294,9 @@ def main():
     parser.add_argument("--print-page", action="store_true", help="print the page text and exit")
     args = parser.parse_args()
 
+    global CHALLENGE
     rel_dir = args.challenge.strip("/")
+    CHALLENGE = rel_dir
     challenge_dir = ROOT / rel_dir
     category = rel_dir.split("/")[0]
     if not re.fullmatch(r"(plugins|mods)/[a-z0-9][a-z0-9-]*", rel_dir) or not (challenge_dir / "build.gradle.kts").exists():
@@ -248,17 +314,20 @@ def main():
         sync_modrinth(modrinth_id, modrinth_token, props, category, challenge_dir, body, source,
                       args.submit_review, args.dry_run)
     else:
-        print(f"Modrinth: skipped ({'no MODRINTH_TOKEN' if modrinth_id else 'no modrinth.id'})")
+        report("Modrinth", "sync", f"skipped ({'no MODRINTH_TOKEN' if modrinth_id else 'no modrinth.id'})")
 
     hangar_id = props.get("hangar.id")
     hangar_key = os.environ.get("HANGAR_API_KEY")
     if category == "plugins" and hangar_id and hangar_key:
         sync_hangar(hangar_id, hangar_key, body, args.dry_run)
     elif category == "plugins":
-        print(f"Hangar: skipped ({'no HANGAR_API_KEY' if hangar_id else 'no hangar.id'})")
+        report("Hangar", "sync", f"skipped ({'no HANGAR_API_KEY' if hangar_id else 'no hangar.id'})")
 
+    if group.open:
+        print("::endgroup::")
     if args.dry_run:
         print("Dry run: nothing changed.")
+    write_summary()
 
 
 if __name__ == "__main__":
