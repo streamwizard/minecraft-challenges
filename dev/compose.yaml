@@ -1,0 +1,46 @@
+# Local test servers in Docker. Start them with scripts/dev-server.sh, which builds the
+# jars, fills in the versions from gradle/libs.versions.toml and asks for your Minecraft name.
+#
+# Image docs: https://docker-minecraft-server.readthedocs.io
+name: minecraft-challenges
+
+x-server: &server
+  image: itzg/minecraft-server:2026.12.0-java25
+  ports:
+    - "25565:25565"
+  tty: true
+  stdin_open: true
+  restart: "no"
+
+x-env: &env
+  EULA: "TRUE"                       # you accept the Minecraft EULA by running this
+  VERSION: ${MINECRAFT_VERSION:-}       # set by scripts/dev-server.sh
+  OPS: ${MC_OP:-}
+  MEMORY: 2G
+  MOTD: "StreamWizard challenge test server"
+  DIFFICULTY: normal
+  SPAWN_PROTECTION: "0"
+  REMOVE_OLD_MODS: "TRUE"            # drop jars you removed since the last start
+
+services:
+  paper:
+    <<: *server
+    profiles: [paper]
+    environment:
+      <<: *env
+      TYPE: PAPER
+    volumes:
+      - ./staging/plugins:/plugins:ro  # jars picked by scripts/dev-server.sh
+      - ./data/paper:/data             # world + config, kept between runs
+
+  fabric:
+    <<: *server
+    profiles: [fabric]
+    environment:
+      <<: *env
+      TYPE: FABRIC
+      FABRIC_LOADER_VERSION: ${FABRIC_LOADER_VERSION:-}
+      MODRINTH_PROJECTS: fabric-api
+    volumes:
+      - ./staging/mods:/mods:ro
+      - ./data/fabric:/data

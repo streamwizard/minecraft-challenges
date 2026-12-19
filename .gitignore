@@ -26,3 +26,8 @@ Thumbs.db
 
 # Brand image drafts (scripts/make-brand-images.py)
 /branding-preview/
+
+# Local Docker test servers (scripts/dev-server.sh)
+/dev/.env
+/dev/data/
+/dev/staging/

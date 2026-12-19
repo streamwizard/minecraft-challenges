@@ -45,6 +45,9 @@ tasks.runServer {
     jvmArgs("-Dcom.mojang.eula.agree=true")
 }
 
+// Local test server: accept the EULA and op yourself (see DevServer.kt)
+prepareDevServerBefore("runServer")
+
 // ./gradlew dist  ->  copies every challenge jar into build/dist/
 tasks.register<Copy>("dist") {
     group = "build"

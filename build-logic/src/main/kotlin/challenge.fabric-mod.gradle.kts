@@ -50,6 +50,9 @@ tasks.processResources {
     filesMatching("fabric.mod.json") { expand(props) }
 }
 
+// Local test server: accept the EULA and op yourself (see DevServer.kt)
+prepareDevServerBefore("runServer")
+
 // ./gradlew dist  ->  copies every challenge jar into build/dist/
 tasks.register<Copy>("dist") {
     group = "build"
