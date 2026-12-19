@@ -61,7 +61,7 @@ Every release goes to GitHub. It also goes to these platforms when the challenge
 
 To turn a platform on for a challenge:
 
-1. Create the project on the platform (Modrinth: under the StreamWizard organization).
+1. Create the project on the platform, under the StreamWizard organization (Modrinth: `streamwizard`, Hangar: `streamwizard`). CurseForge has no organizations, so it goes on the StreamWizard account. Use the challenge's `assets/icon.png` and `assets/gallery.png`.
 2. Put its id in the challenge's `gradle.properties` (`hangar.id`, `modrinth.id`, `curseforge.id`) and merge that in a PR.
 
 A blank id means that platform is skipped. Hangar pre-releases (`1.2.0-beta.1`) go to a `Beta` channel, so create that channel on the Hangar project first.
