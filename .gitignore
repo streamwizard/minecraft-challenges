@@ -23,3 +23,6 @@ Thumbs.db
 
 # Release workflow scratch
 /release/
+
+# Brand image drafts (scripts/make-brand-images.py)
+/branding-preview/

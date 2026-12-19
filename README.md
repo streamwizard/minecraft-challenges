@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="Minecraft, but... challenge plugins and mods by StreamWizard" width="100%">
+  <img src=".github/assets/banner.png" alt="Minecraft, but... Paper plugins and Fabric mods by StreamWizard" width="100%">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ mods/<slug>/                 Fabric mods (client and/or server)
 templates/                   starting point for new challenges
 scripts/new-challenge.sh     create a challenge from a template
 scripts/release.sh           release one challenge
-scripts/make-banner.py       regenerate the README banner
+scripts/make-brand-images.py regenerate the banner, avatar and challenge images
 build-logic/                 shared Gradle conventions (challenge.paper-plugin, challenge.fabric-mod)
 gradle/libs.versions.toml    Minecraft, Paper and Fabric versions for the whole repo
 ```
