@@ -1,0 +1,19 @@
+# Single source of truth for Minecraft / loader / API versions.
+# Bump here and every plugin + mod follows.
+[versions]
+minecraft = "26.4.1"
+java = "25"
+paper-api = "26.4.1.build.74-alpha"
+fabric-loader = "0.20.1"
+fabric-api = "0.170.0+26.4.1"
+fabric-loom = "1.20.2"
+run-paper = "3.1.0"
+
+[libraries]
+paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper-api" }
+fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
+fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
+
+# Gradle plugins, used by build-logic
+fabric-loom-plugin = { module = "net.fabricmc:fabric-loom", version.ref = "fabric-loom" }
+run-paper-plugin = { module = "xyz.jpenilla:run-task", version.ref = "run-paper" }

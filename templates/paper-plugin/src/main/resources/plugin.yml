@@ -1,0 +1,5 @@
+name: __CLASS__
+version: '${version}'
+main: __PACKAGE__.__CLASS__
+api-version: '${minecraftVersion}'
+description: "__TITLE__"

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "__MODID__",
+  "version": "${version}",
+  "name": "__TITLE__",
+  "description": "__TITLE__",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["__PACKAGE__.__CLASS__"],
+    "client": ["__PACKAGE__.client.__CLASS__Client"]
+  },
+  "mixins": ["__MODID__.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~${minecraftVersion}",
+    "java": ">=${javaVersion}",
+    "fabric-api": "*"
+  }
+}

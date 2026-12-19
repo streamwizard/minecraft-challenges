@@ -1,0 +1,5 @@
+name: RandomLetterBlocks
+version: '${version}'
+main: dev.minecraftbut.randomletterblocks.RandomLetterBlocks
+api-version: '${minecraftVersion}'
+description: "Minecraft, but every minute only blocks with a random letter survive"

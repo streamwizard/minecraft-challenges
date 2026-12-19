@@ -1,0 +1,24 @@
+pluginManagement {
+    // Shared build conventions (challenge.paper-plugin / challenge.fabric-mod)
+    includeBuild("build-logic")
+    repositories {
+        gradlePluginPortal()
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+    }
+}
+
+plugins {
+    // Lets Gradle download the right JDK automatically if it is missing.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "minecraft-but"
+
+// Every folder in plugins/ or mods/ with a build.gradle.kts is picked up automatically.
+// Project path becomes :plugins:<folder> or :mods:<folder>.
+for (category in listOf("plugins", "mods")) {
+    file(category).listFiles()
+        ?.filter { it.isDirectory && it.resolve("build.gradle.kts").isFile }
+        ?.sortedBy { it.name }
+        ?.forEach { include(":$category:${it.name}") }
+}
