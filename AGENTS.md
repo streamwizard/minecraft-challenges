@@ -53,7 +53,8 @@ scripts/new-challenge.sh fabric <slug> "Minecraft, but ..."
 
 Then:
 
-- Write the rules in the challenge's `README.md`.
+- Write the rules in the challenge's `README.md`. The part between `<!-- page:start -->` and `<!-- page:end -->` is also the Modrinth and Hangar page, so write it for players and keep dev-only notes outside it.
+- Store page extras: `assets/icon.png` (icon), `assets/gallery*.png` (screenshots, first one is featured), `page.summary` and `page.categories` in `gradle.properties`. Every release syncs them (`scripts/ci/sync-pages.py`); the **Sync pages** workflow does it without a release.
 - Put values a player might want to tweak (timers, radius, difficulty) in `config.yml`, not in code, and list them in the challenge's settings so `/challenge set` can change them.
 
 ## Shared Paper code

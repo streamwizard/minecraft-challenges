@@ -4,6 +4,14 @@
 
 **Download:** [releases](https://github.com/streamwizard/minecraft-challenges/releases?q=random-letter-blocks&expanded=true)
 
+<!-- Everything between page:start and page:end is also the Modrinth and Hangar page. Releases update it. -->
+<!-- page:start -->
+## Install
+
+1. Run a [Paper](https://papermc.io/downloads/paper) or [Purpur](https://purpurmc.org/) server.
+2. Put the jar in the server's `plugins/` folder and restart.
+3. Players join with a normal Minecraft client. No mods needed.
+
 ## Challenge rules
 
 - Play normally for 1 minute.
@@ -42,7 +50,7 @@ Died? You respawn on the nearest real land, not above a wiped chunk. You lost yo
 | `/challenge intro` | Show the welcome message again |
 | `/challenge help` | Show all commands. `/challenge` on its own does the same |
 
-`reset world` restarts the server. If your host has no auto restart (like `scripts/dev-server.sh`), start the server again yourself. You get a new seed only if `level-seed` in `server.properties` is empty.
+`reset world` restarts the server. If your host has no auto restart, start the server again yourself. You get a new seed only if `level-seed` in `server.properties` is empty.
 
 All need the `challenge.admin` permission (ops have it). Press Tab at every word: each suggestion has a tooltip that says what it does.
 
@@ -124,6 +132,8 @@ You can also edit `plugins/RandomLetterBlocks/config.yml` by hand. Hand edits ap
 | `search-radius` | `256` | How far to look for land, in blocks. The nearest land wins | `safe-respawn.search-radius` |
 
 No land at all within `search-radius`? Then, as a last resort, you get a block to stand on: `safe-respawn.platform-block` in `config.yml` (default `glass`).
+
+<!-- page:end -->
 
 ## Test locally
 
