@@ -87,15 +87,31 @@ Bump the versions in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). E
 Each challenge is released on its own, with a tag like `random-letter-blocks/v0.1.0`:
 
 ```bash
-scripts/release.sh random-letter-blocks 0.2.0
+scripts/release.sh random-letter-blocks 0.2.0   # 1. opens a PR that bumps the version
 ```
 
-That bumps the version, tags it, shows the release notes and pushes after you confirm. GitHub Actions then builds only that challenge and publishes the jar as a GitHub release. A version with a dash (`0.2.0-beta.1`) becomes a pre-release.
+Merge that PR once Build passes, then:
+
+```bash
+git pull && scripts/release.sh random-letter-blocks   # 2. tags it, shows the notes, pushes after you confirm
+```
+
+GitHub Actions then builds only that challenge and publishes the jar as a GitHub release. A version with a dash (`0.2.0-beta.1`) becomes a pre-release.
 
 | Workflow | Runs on | Does |
 |---|---|---|
 | [Build](.github/workflows/build.yml) | push to `main`, pull requests, manual | builds every challenge (unchanged ones come from the cache), uploads jars as an artifact |
 | [Release](.github/workflows/release.yml) | tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release |
+
+## Repo rules
+
+| Who | Can |
+|---|---|
+| Anyone | Open issues, fork, open pull requests (workflows on a first-time contributor's PR run after a maintainer approves them) |
+| Maintainers | Merge pull requests into `main` once the **Build** check passes (squash merge only) |
+| Admins | Create release tags. Release tags (`<challenge>/v*`) can never be moved or deleted. |
+
+`main` can't be pushed to directly, force-pushed or deleted. Workflows may only use GitHub's own actions and `gradle/actions`, pinned to a commit SHA.
 
 ## Contributing
 

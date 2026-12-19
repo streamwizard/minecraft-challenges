@@ -35,12 +35,17 @@ Then:
 - Paper challenges use `/challenge start` and `/challenge stop`, so they all feel the same in game.
 - Keep `config.yml` options for anything a streamer might want to tweak (timers, radius, difficulty).
 
+## Pull requests
+
+`main` is protected: every change goes through a pull request, the **Build** check must pass, and PRs are squash-merged (the PR title becomes the commit message and shows up in release notes, so make it readable).
+
 ## Releases
 
-Maintainers release one challenge at a time from `main`:
+Maintainers release one challenge at a time:
 
 ```bash
-scripts/release.sh <slug> <new-version>
+scripts/release.sh <slug> <new-version>   # opens a PR that bumps the version
+git pull && scripts/release.sh <slug>     # after merging: tags <slug>/v<version> and publishes
 ```
 
-The tag is `<slug>/v<version>` and must match `version` in the challenge's `build.gradle.kts`; the release workflow fails otherwise. Preview the notes without tagging anything remote: `scripts/ci/release-prepare.sh <slug>/v<version> /tmp/release` (needs a local tag).
+The release workflow fails if the tag doesn't match `version` in the challenge's `build.gradle.kts`. Release tags can't be moved or deleted, so a bad release is fixed with a new version, not by retagging.
