@@ -41,14 +41,15 @@ Then:
 
 ## Releases
 
-Maintainers release one challenge at a time:
+Merging a PR that changes a challenge's `version` releases it. Nothing else releases.
 
 ```bash
-scripts/release.sh <slug> <new-version>   # opens a PR that bumps the version
-git pull && scripts/release.sh <slug>     # after merging: tags <slug>/v<version> and publishes
+scripts/release.sh <slug> <new-version>   # opens that PR for you
 ```
 
-The release workflow fails if the tag doesn't match `version` in the challenge's `build.gradle.kts`. Release tags can't be moved or deleted, so a bad release is fixed with a new version, not by retagging.
+- New challenges start at `0.0.0`, which means "not released yet". Pick the first real version (`0.1.0`, `1.0.0`) when it's ready.
+- After the merge, the Auto release workflow tags `<slug>/v<version>` and runs Release. Watch it under Actions.
+- Release tags can't be moved or deleted, so a bad release is fixed with a new version, not by retagging. If a release run fails after tagging, re-run the failed jobs.
 
 ## Publishing to Hangar, Modrinth and CurseForge
 

@@ -1,11 +1,17 @@
 name: Release
 
-# One release per challenge. Tag format: <challenge>/v<version>
-#   git tag random-letter-blocks/v0.1.0 && git push origin random-letter-blocks/v0.1.0
-# or use scripts/release.sh, which checks everything first.
+# One release per challenge, tag format <challenge>/v<version>.
+# Normally started by auto-release.yml when a version bump is merged into main.
+# Pushing a tag by hand also works.
 on:
   push:
     tags: ["*/v*"]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag, e.g. random-letter-blocks/v0.2.0
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -22,12 +28,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           fetch-depth: 0 # full history + tags, for the changelog
 
       - name: Check tag and write release notes
         id: prepare
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           scripts/ci/release-prepare.sh "$TAG" release
           cat release/release.env >> "$GITHUB_OUTPUT"
@@ -69,7 +76,7 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
           TITLE: ${{ needs.build.outputs.title }}
           PRERELEASE: ${{ needs.build.outputs.prerelease }}
         run: |
@@ -88,6 +95,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
