@@ -25,6 +25,7 @@ jobs:
       prerelease: ${{ steps.prepare.outputs.PRERELEASE }}
       project: ${{ steps.prepare.outputs.PROJECT }}
       jar: ${{ steps.prepare.outputs.JAR }}
+      challenge: ${{ steps.prepare.outputs.CATEGORY }}/${{ steps.prepare.outputs.SLUG }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -123,3 +124,12 @@ jobs:
           ./gradlew "$PROJECT:publishChallenge" \
             -PreleaseNotes=release/notes.md \
             -PreleaseJar="release/$(basename "$JAR")"
+
+      # Page text, icon and screenshots from the repo. A draft Modrinth project is
+      # submitted for review here, now that it has a version.
+      - name: Sync store pages
+        env:
+          CHALLENGE: ${{ needs.build.outputs.challenge }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+        run: python3 scripts/ci/sync-pages.py "$CHALLENGE" --ref "$(git rev-parse HEAD)" --submit-review

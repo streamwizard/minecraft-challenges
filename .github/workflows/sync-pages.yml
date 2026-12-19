@@ -1,0 +1,36 @@
+name: Sync pages
+
+# Update a challenge's Modrinth and Hangar pages from main without a release:
+# README text, icon, screenshots, summary, categories. Every release does this too.
+on:
+  workflow_dispatch:
+    inputs:
+      challenge:
+        description: Challenge folder, e.g. plugins/random-letter-blocks
+        required: true
+        type: string
+      dry_run:
+        description: Only show what would change
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sync store pages
+        env:
+          CHALLENGE: ${{ inputs.challenge }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+        run: |
+          flags=(--ref "$(git rev-parse HEAD)")
+          if [[ "$DRY_RUN" == true ]]; then flags+=(--dry-run); fi
+          python3 scripts/ci/sync-pages.py "$CHALLENGE" "${flags[@]}"

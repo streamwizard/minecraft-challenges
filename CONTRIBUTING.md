@@ -71,9 +71,10 @@ scripts/new-challenge.sh paper <slug> "Minecraft, but ..."
 
 Then:
 
-1. Write the rules in the challenge's `README.md`.
-2. Build the logic and test it in game (see [Test in game](#test-in-game)).
-3. Open a pull request. (The script already added your challenge to the root README table and the bug report form.)
+1. Write the rules in the challenge's `README.md`. The part between `<!-- page:start -->` and `<!-- page:end -->` also becomes the challenge's Modrinth and Hangar page, so write it for players.
+2. Optional: an icon (`assets/icon.png`) and screenshots (`assets/gallery*.png`) for the store page.
+3. Build the logic and test it in game (see [Test in game](#test-in-game)).
+4. Open a pull request. (The script already added your challenge to the root README table and the bug report form.)
 
 ## Conventions
 
