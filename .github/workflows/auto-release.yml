@@ -1,0 +1,63 @@
+name: Auto release
+
+# Merging a PR that bumps a challenge's version (version = "x.y.z" in its build.gradle.kts)
+# tags <challenge>/v<x.y.z> and runs the Release workflow for it.
+# Version 0.0.0 means "not released yet" and is skipped.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/*/build.gradle.kts"
+      - "mods/*/build.gradle.kts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the release tags
+    outputs:
+      tags: ${{ steps.find.outputs.tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all tags, and history for the release notes check
+
+      - name: Find versions without a release
+        id: find
+        run: scripts/ci/new-release-tags.sh | tee -a "$GITHUB_OUTPUT"
+
+      - name: Check and push tags
+        env:
+          TAGS: ${{ steps.find.outputs.tags }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for tag in $(jq -r '.[]' <<< "$TAGS"); do
+            git tag -a "$tag" -m "${tag%/v*} v${tag#*/v}"
+            # Same checks the release does (tag format, version matches build.gradle.kts)
+            scripts/ci/release-prepare.sh "$tag" "$RUNNER_TEMP/check"
+            git push origin "refs/tags/$tag"
+            echo "### Releasing \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  release:
+    needs: tag
+    if: needs.tag.outputs.tags != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.tag.outputs.tags) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ matrix.tag }}
+    secrets: inherit

@@ -39,7 +39,7 @@ plugins/<slug>/              Paper server plugins
 mods/<slug>/                 Fabric mods (client and/or server)
 templates/                   starting point for new challenges
 scripts/new-challenge.sh     create a challenge from a template
-scripts/release.sh           release one challenge
+scripts/release.sh           open a version-bump PR (merging it releases)
 scripts/make-brand-images.py regenerate the banner, avatar and challenge images
 build-logic/                 shared Gradle conventions (challenge.paper-plugin, challenge.fabric-mod)
 gradle/libs.versions.toml    Minecraft, Paper and Fabric versions for the whole repo
@@ -84,24 +84,23 @@ Bump the versions in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). E
 
 ## Releases
 
-Each challenge is released on its own, with a tag like `random-letter-blocks/v0.1.0`:
+**Merging a version bump releases it.** Each challenge has its own version in its `build.gradle.kts`:
 
-```bash
-scripts/release.sh random-letter-blocks 0.2.0   # 1. opens a PR that bumps the version
+```kotlin
+version = "0.2.0"
 ```
 
-Merge that PR once Build passes, then:
+Change it in a PR (or let `scripts/release.sh random-letter-blocks 0.2.0` open that PR for you). When the PR is merged, GitHub Actions tags `random-letter-blocks/v0.2.0`, builds only that challenge and publishes the jar to GitHub, Hangar, Modrinth and CurseForge (wherever the challenge has a project).
 
-```bash
-git pull && scripts/release.sh random-letter-blocks   # 2. tags it, shows the notes, pushes after you confirm
-```
-
-GitHub Actions then builds only that challenge and publishes the jar as a GitHub release. A version with a dash (`0.2.0-beta.1`) becomes a pre-release.
+- `0.0.0` means "not released yet". New challenges start there.
+- A version with a dash (`0.2.0-beta.1`) becomes a pre-release (Hangar: the `Beta` channel).
+- Other merges to `main` don't release anything.
 
 | Workflow | Runs on | Does |
 |---|---|---|
 | [Build](.github/workflows/build.yml) | push to `main`, pull requests, manual | builds every challenge (unchanged ones come from the cache), uploads jars as an artifact |
-| [Release](.github/workflows/release.yml) | tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release, then uploads the same jar to Hangar / Modrinth / CurseForge |
+| [Auto release](.github/workflows/auto-release.yml) | push to `main` that changes a `build.gradle.kts` | finds versions without a release, tags them, starts Release |
+| [Release](.github/workflows/release.yml) | started by Auto release, or a pushed tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release, then uploads the same jar to Hangar / Modrinth / CurseForge |
 
 ## Repo rules
 
@@ -109,7 +108,7 @@ GitHub Actions then builds only that challenge and publishes the jar as a GitHub
 |---|---|
 | Anyone | Open issues, fork, open pull requests (workflows on a first-time contributor's PR run after a maintainer approves them) |
 | Maintainers | Merge pull requests into `main` once the **Build** check passes (squash merge only) |
-| Admins | Create release tags. Release tags (`<challenge>/v*`) can never be moved or deleted. |
+| GitHub Actions | Creates release tags when a version bump is merged. Release tags (`<challenge>/v*`) can never be moved or deleted. |
 
 `main` can't be pushed to directly, force-pushed or deleted. Workflows may only use GitHub's own actions and `gradle/actions`, pinned to a commit SHA.
 
