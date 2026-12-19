@@ -154,9 +154,45 @@ def gallery(path, W=1920, H=1080):
     d.rounded_rectangle([x0, 550, x0 + 270, 559], radius=5, fill=PURPLE)
     img.save(path, optimize=True)
 
+# ---------- 5. Profile cover (1920x220, CurseForge) ----------
+SOCIALS = [("discord", "discord.streamwizard.org"), ("github", "github.com/streamwizard"), ("website", "streamwizard.org")]
+
+def social_icon(name, size):
+    ic = Image.open(os.path.join(ROOT, ".github/assets/social", name + ".png")).convert("RGBA").getchannel("A")
+    return ic.resize((size, size), Image.LANCZOS)
+
+def cover(path, W=3840, H=440):
+    """Rendered at 2x, saved at 1920x220. Content stays in the middle half: narrow screens crop the sides."""
+    img = Image.new("RGB", (W, H), BG)
+    img = glows(img, [(int(W * .6), int(H * .2), 520, PURPLE, .22), (int(W * .78), int(H * .9), 420, PINK, .12), (int(W * .35), int(H * 1.1), 380, AMBER, .07)])
+    d = ImageDraw.Draw(img)
+    left, right = int(W * .25), int(W * .75)
+    # socials, left
+    f = font(40, False)
+    # CurseForge overlays the avatar and name on the bottom-left (about y > 160 of 220), so stay above it
+    row, size = 84, 40
+    y0 = 48
+    for i, (name, label) in enumerate(SOCIALS):
+        y = y0 + i * row
+        img.paste(Image.new("RGB", (size, size), SUB), (left, y), social_icon(name, size))
+        text(d, (left + size + 28, y - 2), label, f, SUB)
+    # title + logo, right
+    m = logo_mask(220)
+    lx = right - m.width
+    paste_logo(img, m, lx, (H - m.height) // 2)
+    t1, f1 = "Minecraft, but...", font(112)
+    t2, f2 = "Built by streamers for streamers.", font(48, False)
+    w = max(text_width(t1, f1, -4), text_width(t2, f2))
+    x = lx - 120 - w
+    text(d, (x, 118), t1, f1, TITLE, tracking=-4)
+    text(d, (x, 262), t2, f2, SUB)
+    d.rounded_rectangle([x, 342, x + 240, 350], radius=4, fill=PURPLE)
+    img.resize((W // 2, H // 2), Image.LANCZOS).save(path, optimize=True)
+
 os.makedirs(OUT, exist_ok=True)
 banner(OUT + "readme-banner.png")
 avatar(OUT + "org-avatar.png")
 challenge_icon(OUT + "challenge-icon.png")
 gallery(OUT + "modrinth-gallery.png")
+cover(OUT + "curseforge-cover.png")
 print("ok")
