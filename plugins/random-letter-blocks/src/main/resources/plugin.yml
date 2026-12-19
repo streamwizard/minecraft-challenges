@@ -1,5 +1,9 @@
 name: RandomLetterBlocks
 version: '${version}'
-main: dev.minecraftbut.randomletterblocks.RandomLetterBlocks
+main: org.streamwizard.challenges.randomletterblocks.RandomLetterBlocks
 api-version: '${minecraftVersion}'
 description: "Minecraft, but every minute only blocks with a random letter survive"
+permissions:
+  challenge.admin:
+    description: "Use /challenge: start, stop, settings, reset and test"
+    default: op

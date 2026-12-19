@@ -14,13 +14,27 @@ _Describe the challenge here._
 |---|---|
 | `/challenge start` | Start the challenge |
 | `/challenge stop` | Stop the challenge |
+| `/challenge set [category] [setting] [value]` | Change settings in game. Saves to `config.yml`, works right away |
+| `/challenge reset game` | Start the game over. Keeps the world |
+| `/challenge reset world` | Delete the world and restart the server for a fresh one. Other worlds (like a lobby) are kept. Asks you to confirm |
+| `/challenge intro` | Show the welcome message again |
+| `/challenge help` | Show all commands. `/challenge` on its own does the same |
 
-## Config
+All need the `challenge.admin` permission (ops have it). Press Tab at every word: each suggestion has a tooltip.
 
-See [`config.yml`](src/main/resources/config.yml).
+## Settings
+
+Change them in game with `/challenge set`, or edit [`config.yml`](src/main/resources/config.yml).
+
+| Setting | Default | What it does | `config.yml` key |
+|---|---|---|---|
+| `game seconds` | `60` | Seconds between events | `seconds` |
+| `general intro` | `on` | Welcome message for ops: the rules on their first join, start buttons on every join | `intro` |
+| `respawn enabled` | `on` | Respawn on solid ground, not above a hole | `safe-respawn.enabled` |
+| `respawn search-radius` | `48` | How far to look for ground, in blocks | `safe-respawn.search-radius` |
 
 ## Test locally
 
 ```bash
-./gradlew :plugins:__SLUG__:runServer
+scripts/dev-server.sh paper __SLUG__
 ```

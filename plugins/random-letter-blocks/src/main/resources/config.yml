@@ -1,1 +1,91 @@
 # Minecraft, but every minute only blocks with a random letter survive
+# Edits here apply on the next /challenge start. /challenge set in game saves here and works right away.
+
+# Seconds of free play before the next letter.
+play-seconds: 60
+
+# Seconds the letter is shown. Players must stand on a block with the letter before it runs out.
+letter-seconds: 10
+
+# Which blocks survive the wipe:
+#   starts-with  the name starts with the letter (Oak Planks survives on O)
+#   contains     the name has the letter anywhere (Oak Planks survives on O, A, K, P, L, N, S)
+letter-rule: starts-with
+
+# Which name is checked:
+#   english  the name players see in game (Block of Iron)
+#   id       the block id (iron_block)
+block-name: english
+
+# Letters to pick from, per world. Every round each world gets its own letter.
+# Players see and must stand on the letter of the world they're in.
+#
+# Block types per letter in the whole game (English name starts with it, Minecraft 26.4.1):
+#   A 32    B 144   C 165   D 79    E 27    F 15    G 48
+#   H 11    I 15    J 21    K 2     L 69    M 60    N 13
+#   O 57    P 195   Q 4     R 49    S 124   T 31    U 0
+#   V 3     W 124   X 0     Y 18    Z 2
+#
+# Block types that generate in each world (terrain, ores and plants):
+#   Overworld 166: S (Stone, Sand) and D (Deepslate, Dirt) save the most terrain.
+#                  Q, U, X, Z have nothing. K, V, E, H, J have 1 or 2.
+#   Nether 33:     N saves Netherrack (almost all of it). W 7, B 4, C 4, S 4, G 2, T 2, L (lava), M.
+#   End 8:         E saves End Stone (all of it). B, C, O have 1 or 2. 16 letters have nothing.
+letters:
+  overworld: ABCDEFGHIJLMNOPRSTWY
+  nether: BCGLMNSTW
+  end: BCEO
+
+# Area wiped around each player.
+area:
+  # 0 = the chunk the player is in, 1 = 3x3 chunks, 2 = 5x5 chunks, and so on.
+  chunk-radius: 0
+  # Blocks below and above the player's feet. -1 = all the way to the bottom or top of the world.
+  below: -1
+  above: -1
+
+# Blocks that always survive, whatever the letter. Use block ids, for example:
+# always-kept: [bedrock, end_portal_frame, end_portal, nether_portal]
+always-kept: []
+
+# Keep the block each player stands on, even if it doesn't match. Makes the challenge easy.
+keep-block-under-player: false
+
+# Each round the play time gets shorter, down to a minimum.
+harder:
+  # Seconds less per round. 0 = always play-seconds.
+  play-seconds-step: 5
+  min-play-seconds: 20
+
+effects:
+  # Spin through random letters for a second before the letter shows.
+  letter-spin: true
+  # Blocks with the letter listed in the sidebar while the letter is up (in chat if the
+  # scoreboard is off). Common blocks first. 0 = off, 15 max.
+  hints: 10
+  # Dust and crumble sounds while blocks are removed.
+  wipe-effects: true
+
+# Sidebar with the round and wipes survived per player. Deaths show in the tab list.
+scoreboard: true
+
+# Welcome message for ops: the rules on their first join, start buttons on every join.
+intro: true
+
+# Respawn on solid ground, not above a wiped chunk.
+safe-respawn:
+  enabled: true
+  # How far from the respawn point to look for solid ground, in blocks.
+  search-radius: 48
+  # No ground found: put this block under the player.
+  platform-block: glass
+
+# Seconds left (while the letter is shown) when players get a countdown warning.
+countdown: [10, 3, 2, 1]
+
+# Max blocks removed per tick. Lower it if the server lags during the wipe.
+blocks-per-tick: 5000
+
+# Update neighbours when a block is removed (sand falls, water flows, torches drop).
+# Off is faster and leaves things floating.
+apply-physics: false

@@ -30,6 +30,7 @@ package="$group.${slug//-/}"
 pkgpath=${package//.//}
 modid=${slug//-/_}
 class=$(echo "$slug" | sed -E 's/(^|-)([a-z0-9])/\U\2/g')
+name=$(echo "$slug" | sed -E 's/(^|-)([a-z0-9])/ \U\2/g; s/^ //')   # random-letter-blocks -> Random Letter Blocks
 
 # Escape for use as sed replacement
 esc() { printf '%s' "$1" | sed -e 's/[\/&|]/\\&/g'; }
@@ -57,6 +58,7 @@ find "$dest" -type f -exec sed -i \
   -e "s|__MODID__|$(esc "$modid")|g" \
   -e "s|__SLUG__|$(esc "$slug")|g" \
   -e "s|__TITLE__|$(esc "$title")|g" \
+  -e "s|__NAME__|$(esc "$name")|g" \
   {} +
 
 # Add to the challenges table in the root README

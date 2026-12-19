@@ -14,6 +14,9 @@ plugins {
 
 rootProject.name = "minecraft-challenges"
 
+// Code shared by every Paper challenge (built into each challenge's jar)
+include(":shared:paper")
+
 // Every folder in plugins/ or mods/ with a build.gradle.kts is picked up automatically.
 // Project path becomes :plugins:<folder> or :mods:<folder>.
 for (category in listOf("plugins", "mods")) {

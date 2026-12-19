@@ -1,1 +1,18 @@
 # __TITLE__
+# Edits here apply on the next /challenge start. /challenge set in game saves here and works right away.
+
+# Seconds between events.
+seconds: 60
+
+# ---- Shared by every challenge ----
+
+# Welcome message for ops: the rules on their first join, start buttons on every join.
+intro: true
+
+# Respawn on solid ground, not above a hole the challenge made.
+safe-respawn:
+  enabled: true
+  # How far from the respawn point to look for solid ground, in blocks.
+  search-radius: 48
+  # No ground found: put this block under the player.
+  platform-block: glass

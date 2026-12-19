@@ -9,6 +9,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor and others) workin
 
 - `plugins/<slug>/` Paper plugins (server only, players use a normal client)
 - `mods/<slug>/` Fabric mods (client and/or server)
+- `shared/paper/` code every Paper challenge shares, built into each challenge's jar (see below)
 - `templates/` starting point for new challenges, used by `scripts/new-challenge.sh`
 - `build-logic/` shared Gradle conventions: `challenge.paper-plugin`, `challenge.fabric-mod`
 - `gradle/libs.versions.toml` the only place Minecraft, Paper and Fabric versions live
@@ -53,8 +54,20 @@ scripts/new-challenge.sh fabric <slug> "Minecraft, but ..."
 Then:
 
 - Write the rules in the challenge's `README.md`.
-- Keep `/challenge start` and `/challenge stop` so every Paper challenge works the same in game.
-- Put values a player might want to tweak (timers, radius, difficulty) in `config.yml`, not in code.
+- Put values a player might want to tweak (timers, radius, difficulty) in `config.yml`, not in code, and list them in the challenge's settings so `/challenge set` can change them.
+
+## Shared Paper code
+
+Every Paper challenge extends `ChallengePlugin` from `shared/paper` (package `org.streamwizard.challenges.shared`). It gives each challenge the same `/challenge` command (start, stop, set, reset, intro, help, with tab tooltips and chat buttons), a welcome message for ops, safe respawn and world reset. A challenge fills in `info()`, `challengeSettings()` and `newGame()`, and can add commands with `challengeActions()`.
+
+- `shared` the base: `ChallengePlugin`, `ChallengeInfo`, `Game`
+- `shared.command` the `/challenge` command and `CommandAction`
+- `shared.setting` `Setting` and the settings every challenge has
+- `shared.ui` chat buttons, the welcome message, the spin animation
+- `shared.block` `BlockWiper` (change lots of blocks without lag), English block names
+- `shared.world` safe respawn, world reset
+
+If code could help more than one challenge, put it in `shared/paper`. A change there changes every Paper challenge, so build all of them. Inside a challenge, split by role the same way (`game`, `settings`, ...).
 - New challenges stay at version `0.0.0` until they're ready to release.
 
 ## Writing
