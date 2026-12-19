@@ -17,6 +17,8 @@ jobs:
     outputs:
       title: ${{ steps.prepare.outputs.TITLE }}
       prerelease: ${{ steps.prepare.outputs.PRERELEASE }}
+      project: ${{ steps.prepare.outputs.PROJECT }}
+      jar: ${{ steps.prepare.outputs.JAR }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +54,7 @@ jobs:
             release/notes.md
           if-no-files-found: error
 
+  # GitHub release first: it's the source of truth for every other platform.
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -73,3 +76,41 @@ jobs:
           flags=(--verify-tag --title "$TITLE" --notes-file release/notes.md)
           if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" release/*.jar
+
+  # Upload the same jar and notes to Hangar / Modrinth / CurseForge, wherever the challenge
+  # has a project id in its gradle.properties. Tokens live in the "release" environment,
+  # which only <challenge>/v* tags can use.
+  platforms:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Publish to Hangar, Modrinth and CurseForge
+        env:
+          PROJECT: ${{ needs.build.outputs.project }}
+          JAR: ${{ needs.build.outputs.jar }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+        run: |
+          ./gradlew "$PROJECT:publishChallenge" \
+            -PreleaseNotes=release/notes.md \
+            -PreleaseJar="release/$(basename "$JAR")"

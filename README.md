@@ -27,7 +27,7 @@ Have an idea? [Suggest a challenge](https://github.com/streamwizard/minecraft-ch
 
 ## Download
 
-Every challenge has its own releases: use the **Releases** link in the table above, or browse [all releases](https://github.com/streamwizard/minecraft-challenges/releases). Untested builds of `main` are attached to each [build run](https://github.com/streamwizard/minecraft-challenges/actions/workflows/build.yml) as the `challenges` artifact (GitHub login needed).
+Every challenge has its own releases on GitHub, and on [Hangar](https://hangar.papermc.io/) and [Modrinth](https://modrinth.com/) (plugins) or Modrinth and [CurseForge](https://www.curseforge.com/minecraft) (mods) once it has a page there. On GitHub, use the **Releases** link in the table above, or browse [all releases](https://github.com/streamwizard/minecraft-challenges/releases). Untested builds of `main` are attached to each [build run](https://github.com/streamwizard/minecraft-challenges/actions/workflows/build.yml) as the `challenges` artifact (GitHub login needed).
 
 - **Paper plugin:** drop the jar in your server's `plugins/` folder. Players join with a normal Minecraft 26.4.1 client.
 - **Fabric mod:** drop the jar in `mods/` together with [Fabric API](https://modrinth.com/mod/fabric-api).
@@ -101,7 +101,7 @@ GitHub Actions then builds only that challenge and publishes the jar as a GitHub
 | Workflow | Runs on | Does |
 |---|---|---|
 | [Build](.github/workflows/build.yml) | push to `main`, pull requests, manual | builds every challenge (unchanged ones come from the cache), uploads jars as an artifact |
-| [Release](.github/workflows/release.yml) | tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release |
+| [Release](.github/workflows/release.yml) | tag `<challenge>/v*` | checks the tag matches the version, builds that challenge, publishes a GitHub release, then uploads the same jar to Hangar / Modrinth / CurseForge |
 
 ## Repo rules
 

@@ -49,3 +49,36 @@ git pull && scripts/release.sh <slug>     # after merging: tags <slug>/v<version
 ```
 
 The release workflow fails if the tag doesn't match `version` in the challenge's `build.gradle.kts`. Release tags can't be moved or deleted, so a bad release is fixed with a new version, not by retagging.
+
+## Publishing to Hangar, Modrinth and CurseForge
+
+Every release goes to GitHub. It also goes to these platforms when the challenge has a project there:
+
+| Type | Platforms |
+|---|---|
+| Paper plugin | Hangar, Modrinth |
+| Fabric mod | Modrinth, CurseForge |
+
+To turn a platform on for a challenge:
+
+1. Create the project on the platform (Modrinth: under the StreamWizard organization).
+2. Put its id in the challenge's `gradle.properties` (`hangar.id`, `modrinth.id`, `curseforge.id`) and merge that in a PR.
+
+A blank id means that platform is skipped. Hangar pre-releases (`1.2.0-beta.1`) go to a `Beta` channel, so create that channel on the Hangar project first.
+
+The release workflow's `platforms` job uploads the exact jar and notes from the GitHub release. API tokens are secrets in the `release` environment, which only `<challenge>/v*` tags can use:
+
+| Secret | Platform | Notes |
+|---|---|---|
+| `MODRINTH_TOKEN` | Modrinth | Personal access token: create versions, read projects/versions/user/orgs. Expires 2027-12-19. |
+| `CURSEFORGE_TOKEN` | CurseForge | Author API token from legacy.curseforge.com/account/api-tokens |
+| `HANGAR_API_KEY` | Hangar | API key with "create version" permission |
+
+Check what would be uploaded without uploading anything:
+
+```bash
+./gradlew :plugins:<slug>:publishChallenge -PpublishDryRun
+```
+
+(Hangar has no dry run, so it's skipped unless its id is set.)
+
