@@ -34,3 +34,6 @@ Thumbs.db
 
 # Private maintainer notes for AI agents
 CLAUDE.local.md
+
+# Python
+__pycache__/
