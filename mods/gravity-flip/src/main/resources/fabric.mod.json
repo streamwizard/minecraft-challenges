@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "gravity_flip",
+  "version": "${version}",
+  "name": "Minecraft, but every block flips gravity",
+  "description": "Minecraft, but every block flips gravity",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["org.streamwizard.challenges.gravityflip.GravityFlip"],
+    "client": ["org.streamwizard.challenges.gravityflip.client.GravityFlipClient"]
+  },
+  "mixins": ["gravity_flip.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~${minecraftVersion}",
+    "java": ">=${javaVersion}",
+    "fabric-api": "*"
+  }
+}

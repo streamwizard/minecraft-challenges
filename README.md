@@ -25,6 +25,7 @@ This repo is the Minecraft side of StreamWizard. Every "Minecraft, but..." chall
 | Challenge | Type | Status | Download |
 |---|---|---|---|
 | [Minecraft, but every minute only blocks with a random letter survive](plugins/random-letter-blocks) | Paper plugin | ✅ Released | [Releases](https://github.com/streamwizard/minecraft-challenges/releases?q=random-letter-blocks&expanded=true) |
+| [Minecraft, but every block flips gravity](mods/gravity-flip) | Fabric mod | 🚧 In progress | [Releases](https://github.com/streamwizard/minecraft-challenges/releases?q=gravity-flip&expanded=true) |
 <!-- challenges:end -->
 
 Click a challenge for its rules, commands and settings.

@@ -9,6 +9,7 @@ body:
       label: Which challenge?
       options:
         - random-letter-blocks
+        - gravity-flip
         - Other / repo build
     validations:
       required: true
