@@ -40,5 +40,7 @@ Only players have turned gravity.
 
 Inspired by Gravity Changer (MIT): https://github.com/NightEpiphany/gravity-changer-1.21.1
 
-Not done yet: sneaking at edges, ladders, water, creative flying, other players' models,
-the flying kick on servers, and the challenge itself (flip on block break).
+Water and lava run vanilla code with the speed held in local space (`gravity/LocalSpeed.java`).
+On the client, the camera and model swing smoothly to a new gravity (`client/GravityTurn.java`).
+
+Not done yet: the challenge itself (flip on block break), elytra, boats and horses, portals.

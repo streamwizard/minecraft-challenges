@@ -1,7 +1,6 @@
 package org.streamwizard.challenges.gravityflip.mixin.client;
 
 import net.minecraft.client.Camera;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -14,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.streamwizard.challenges.gravityflip.gravity.Gravity;
-import org.streamwizard.challenges.gravityflip.gravity.GravityMath;
+import org.streamwizard.challenges.gravityflip.client.GravityTurn;
 
-/** Turns the camera with gravity, so your new floor is "down" on screen. */
+/** Turns the camera with gravity (smoothly, see GravityTurn), so your floor is "down" on screen. */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
 
@@ -45,9 +44,9 @@ public abstract class CameraMixin {
         if (this.entity == null) {
             return;
         }
-        Direction gravity = Gravity.of(this.entity);
-        if (gravity != Direction.DOWN) {
-            this.rotation.set(GravityMath.localToWorld(gravity).mul(this.rotation));
+        Quaternionf turn = GravityTurn.visual(this.entity);
+        if (!GravityTurn.isIdentity(turn)) {
+            this.rotation.set(turn.mul(this.rotation));
         }
     }
 
@@ -60,10 +59,10 @@ public abstract class CameraMixin {
         if (this.entity == null) {
             return;
         }
-        Direction gravity = Gravity.of(this.entity);
-        if (gravity != Direction.DOWN) {
-            double eyes = Mth.lerp(partialTicks, this.eyeHeightOld, this.eyeHeight);
-            setPosition(this.entity.getPosition(partialTicks).add(GravityMath.toWorld(0.0, eyes, 0.0, gravity)));
+        if (Gravity.isNormal(this.entity) && GravityTurn.isIdentity(GravityTurn.visual(this.entity))) {
+            return;
         }
+        double eyes = Mth.lerp(partialTicks, this.eyeHeightOld, this.eyeHeight);
+        setPosition(GravityTurn.eyePosition(this.entity, partialTicks, eyes));
     }
 }

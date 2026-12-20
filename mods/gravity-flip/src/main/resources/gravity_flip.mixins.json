@@ -6,10 +6,16 @@
     "EntityMixin",
     "EntityMovementAccessor",
     "LivingEntityMixin",
+    "PlayerMixin",
     "ServerGamePacketListenerImplMixin"
   ],
   "client": [
     "client.CameraMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.EntityRendererMixin",
+    "client.EntityRenderStateMixin",
+    "client.EntityTurnMixin",
+    "client.GuiEntityRendererMixin",
     "client.LocalPlayerMixin"
   ],
   "injectors": {

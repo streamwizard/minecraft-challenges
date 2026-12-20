@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.streamwizard.challenges.gravityflip.gravity.Gravity;
 import org.streamwizard.challenges.gravityflip.gravity.GravityMath;
+import org.streamwizard.challenges.gravityflip.gravity.LocalSpeed;
 
 /**
  * Core of turned gravity: hitbox, eyes, looking, walking, colliding, landing and fall damage.
@@ -39,7 +41,7 @@ import org.streamwizard.challenges.gravityflip.gravity.GravityMath;
  * Every patch does nothing when gravity points down.
  */
 @Mixin(Entity.class)
-public abstract class EntityMixin {
+public abstract class EntityMixin implements LocalSpeed {
 
     @Unique
     private static final double SUPPORT_EPSILON = 1.0E-3;
@@ -63,6 +65,20 @@ public abstract class EntityMixin {
     /** Gravity the current hitbox was built for. When it changes, the box is rebuilt. */
     @Unique
     private Direction gravityflip$boxGravity = Direction.DOWN;
+
+    /** See {@link LocalSpeed}. */
+    @Unique
+    private boolean gravityflip$localSpeed;
+
+    @Override
+    public boolean gravityflip$isLocalSpeed() {
+        return this.gravityflip$localSpeed;
+    }
+
+    @Override
+    public void gravityflip$setLocalSpeed(final boolean localSpeed) {
+        this.gravityflip$localSpeed = localSpeed;
+    }
 
     @Shadow
     public abstract AABB getBoundingBox();
@@ -148,6 +164,29 @@ public abstract class EntityMixin {
         }
     }
 
+    /** Suffocating checks a thin slice at eye height, flat to the player's own floor. */
+    @Inject(method = "isInWall", at = @At("HEAD"), cancellable = true)
+    private void gravityflip$localInWall(final CallbackInfoReturnable<Boolean> cir) {
+        Entity self = gravityflip$self();
+        Direction gravity = Gravity.of(self);
+        if (gravity == Direction.DOWN) {
+            return;
+        }
+        if (self.noPhysics) {
+            cir.setReturnValue(false);
+            return;
+        }
+        double half = this.dimensions.width() * 0.8 / 2.0;
+        AABB eyes = GravityMath.toWorld(new AABB(-half, -5.0E-7, -half, half, 5.0E-7, half), gravity).move(self.getEyePosition());
+        Level level = level();
+        cir.setReturnValue(BlockPos.betweenClosedStream(eyes).anyMatch(pos -> {
+            BlockState state = level.getBlockState(pos);
+            return !state.isAir()
+                && state.isSuffocating(level, pos)
+                && Shapes.joinIsNotEmpty(state.getCollisionShape(level, pos).move(pos), Shapes.create(eyes), BooleanOp.AND);
+        }));
+    }
+
     // ---- Walking -----------------------------------------------------------------------------
 
     /** WASD input is built in local space (yRot is local), so turn it into the world. */
@@ -157,7 +196,10 @@ public abstract class EntityMixin {
     )
     private Vec3 gravityflip$turnWalkInput(final Vec3 local) {
         Direction gravity = Gravity.of(gravityflip$self());
-        return gravity == Direction.DOWN ? local : GravityMath.toWorld(local, gravity);
+        if (gravity == Direction.DOWN || this.gravityflip$localSpeed) {
+            return local;
+        }
+        return GravityMath.toWorld(local, gravity);
     }
 
     // ---- Collision ---------------------------------------------------------------------------
