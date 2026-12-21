@@ -9,11 +9,12 @@
     "main": ["org.streamwizard.challenges.gravityflip.GravityFlip"],
     "client": ["org.streamwizard.challenges.gravityflip.client.GravityFlipClient"]
   },
-  "mixins": ["gravity_flip.mixins.json"],
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "~${minecraftVersion}",
     "java": ">=${javaVersion}",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "streamwizard_challenges": ">=1.0.0",
+    "streamwizard_gravity": ">=1.0.0"
   }
 }

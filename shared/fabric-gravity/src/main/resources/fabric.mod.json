@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "streamwizard_gravity",
+  "version": "${version}",
+  "name": "StreamWizard Gravity",
+  "description": "Gravity in any direction for players. Library used by StreamWizard challenges.",
+  "authors": ["StreamWizard"],
+  "contact": {
+    "homepage": "https://streamwizard.org",
+    "sources": "https://github.com/streamwizard/minecraft-challenges"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["org.streamwizard.challenges.shared.gravity.GravityLibrary"]
+  },
+  "mixins": ["streamwizard_gravity.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~${minecraftVersion}",
+    "java": ">=${javaVersion}",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "modmenu": { "badges": ["library"] }
+  }
+}

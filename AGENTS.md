@@ -10,8 +10,9 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor and others) workin
 - `plugins/<slug>/` Paper plugins (server only, players use a normal client)
 - `mods/<slug>/` Fabric mods (client and/or server)
 - `shared/paper/` code every Paper challenge shares, built into each challenge's jar (see below)
+- `shared/fabric/`, `shared/fabric-gravity/` code Fabric challenges share, nested in each challenge's jar (see below)
 - `templates/` starting point for new challenges, used by `scripts/new-challenge.sh`
-- `build-logic/` shared Gradle conventions: `challenge.paper-plugin`, `challenge.fabric-mod`
+- `build-logic/` shared Gradle conventions: `challenge.paper-plugin`, `challenge.fabric-mod` (on top of `challenge.fabric-base`)
 - `gradle/libs.versions.toml` the only place Minecraft, Paper and Fabric versions live
 - `scripts/` new challenge, local test server, CI helpers
 
@@ -68,7 +69,20 @@ Every Paper challenge extends `ChallengePlugin` from `shared/paper` (package `or
 - `shared.block` `BlockWiper` (change lots of blocks without lag), English block names
 - `shared.world` safe respawn, world reset
 
-If code could help more than one challenge, put it in `shared/paper`. A change there changes every Paper challenge, so build all of them. Inside a challenge, split by role the same way (`game`, `settings`, ...).
+## Shared Fabric code
+
+Every Fabric challenge extends `ChallengeMod` from `shared/fabric` (package `org.streamwizard.challenges.shared.fabric`), the Fabric twin of `ChallengePlugin`: the same `/challenge` command (start, stop, set, reset, intro, help), the welcome message for ops and a JSON config (`config/<mod id>.json`, defaults in the mod's `src/main/resources/config.json`). A challenge fills in `info()`, `challengeSettings()` and `newGame()`, and can add commands with `challengeActions()` and events in `enable()`.
+
+- `shared.fabric` the base: `ChallengeMod`, `ChallengeInfo`, `Game`, `Config`
+- `shared.fabric.command` the `/challenge` command and `CommandAction`
+- `shared.fabric.setting` `Setting` and the settings every challenge has
+- `shared.fabric.ui` chat buttons, titles, the welcome message
+
+`shared/fabric-gravity` (package `org.streamwizard.challenges.shared.gravity`) is gravity in any direction for players. A mod opts in, see its README.
+
+Both are small Fabric mods nested in each challenge's jar (jar-in-jar). With two challenges installed, Fabric loads the newest copy once, so bump a library's `version` on every change and keep old methods working.
+
+If code could help more than one challenge, put it in `shared/paper` or `shared/fabric`. A change there changes every challenge on that platform, so build all of them. Inside a challenge, split by role the same way (`game`, `settings`, ...).
 - New challenges stay at version `0.0.0` until they're ready to release.
 
 ## Writing

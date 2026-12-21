@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "org.streamwizard.challenges.shared.gravity.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EntityMixin",
+    "EntityMovementAccessor",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin"
+  ],
+  "client": [
+    "client.CameraMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.EntityRendererMixin",
+    "client.EntityRenderStateMixin",
+    "client.EntityTurnMixin",
+    "client.GuiEntityRendererMixin",
+    "client.LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

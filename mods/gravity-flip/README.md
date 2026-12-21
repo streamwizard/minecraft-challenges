@@ -15,32 +15,71 @@ Every player needs the mod, and so does the server.
 
 ## Challenge rules
 
-Every block you break turns your gravity to a new direction: up, down, north, south, east or west.
-Walls become floors, the sky becomes a pit. Beat the Ender Dragon without falling to your death.
+- Every block you break flips your gravity to a new direction: up, down, north, south, east or west.
+- Walls become floors. The sky becomes a pit. Your screen turns with you.
+- Beat the Ender Dragon to win.
+- Die and you respawn with normal gravity.
 
-When you die, you respawn with normal gravity.
+Ops get a welcome message with the rules the first time they join, and a line with Start, Settings and All commands buttons every time after that.
+
+A big title shows your new direction. Each player has their own gravity, and everyone sees each other standing on walls and ceilings. Spectators are left alone.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/challenge start` | Start the challenge |
+| `/challenge stop` | Stop the challenge. Everyone's gravity goes back to normal |
+| `/challenge flip [player]` | Test: flip gravity now. Works without starting |
+| `/challenge set [category] [setting] [value]` | Change settings, see below |
+| `/challenge reset` | Start the game over. Everyone's gravity goes back to normal first |
+| `/challenge intro` | Show the welcome message again |
+| `/challenge help` | Show all commands. `/challenge` on its own does the same |
+| `/gravity <direction> [players]` | Set gravity by hand: `down`, `up`, `north`, `south`, `east` or `west` |
+
+Ops only. Press Tab at every word: each suggestion has a tooltip that says what it does.
+
+The challenge keeps running after a restart until you stop it.
+
+## Settings
+
+Change settings in game with `/challenge set <category> <setting> <value>`. They save right away and work mid-challenge.
+
+```
+/challenge set flip chance 50
+/challenge set flip directions north,south,east,west
+/challenge set damage fall off
+```
+
+`/challenge set` lists the categories, `/challenge set flip` lists its settings. Click one to fill it in.
+
+| Category | Setting | Default | What it does |
+|---|---|---|---|
+| `flip` | `chance` | `100` | Chance in percent that breaking a block flips your gravity |
+| `flip` | `cooldown` | `0` | Seconds after a flip before your gravity can flip again |
+| `flip` | `directions` | all six | Directions gravity can flip to, comma separated |
+| `damage` | `fall` | `on` | Fall damage |
+| `effects` | `title` | `on` | Big title with the new direction |
+| `effects` | `sound` | `on` | Sound on a flip |
+| `general` | `intro` | `on` | Welcome message for ops: the rules on their first join, start buttons on every join |
+
+You can also edit `config/gravity_flip.json` by hand. It is read again on `/challenge start` and `/challenge set`.
 
 <!-- page:end -->
 
 ## Test locally
 
 ```bash
+scripts/dev-server.sh fabric gravity-flip   # Docker test server on localhost
 ./gradlew :mods:gravity-flip:runClient
 ./gradlew :mods:gravity-flip:runServer
 ```
 
-In game, `/gravity <direction> [players]` (ops only) turns gravity by hand.
+## How it's built (dev notes)
 
-## How gravity works (dev notes)
+This mod only has the rules (`GravityFlip.java`, `FlipGame.java`). The rest is shared and nested in the jar:
 
-Each player has a gravity direction (`gravity/Gravity.java`, a synced Fabric attachment).
-The mixins turn world vectors into the player's local space, where "down" is -Y again, run the
-normal Minecraft rule there and turn the result back (`gravity/GravityMath.java`).
-Only players have turned gravity.
+- `shared/fabric`: the `/challenge` command, settings, config and welcome message.
+- `shared/fabric-gravity`: gravity in any direction, with the camera and player model. See its README.
 
-Inspired by Gravity Changer (MIT): https://github.com/NightEpiphany/gravity-changer-1.21.1
-
-Water and lava run vanilla code with the speed held in local space (`gravity/LocalSpeed.java`).
-On the client, the camera and model swing smoothly to a new gravity (`client/GravityTurn.java`).
-
-Not done yet: the challenge itself (flip on block break), elytra, boats and horses, portals.
+Settings defaults are in `src/main/resources/config.json`.

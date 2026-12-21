@@ -15,11 +15,26 @@
 
 _Describe the challenge here._
 
+## Commands
+
+Ops only. Press Tab while typing to see what each word does.
+
+| Command | What it does |
+|---|---|
+| `/challenge start` | Start the challenge |
+| `/challenge stop` | Stop the challenge |
+| `/challenge set` | Change settings in game |
+| `/challenge reset` | Start the game over |
+| `/challenge help` | Show all commands |
+
 <!-- page:end -->
 
 ## Test locally
 
 ```bash
+scripts/dev-server.sh fabric __SLUG__
 ./gradlew :mods:__SLUG__:runClient
 ./gradlew :mods:__SLUG__:runServer
 ```
+
+Settings are saved in `config/__MODID__.json`. The defaults are in `src/main/resources/config.json`.

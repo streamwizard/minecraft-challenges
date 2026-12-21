@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "streamwizard_challenges",
+  "version": "${version}",
+  "name": "StreamWizard Challenges",
+  "description": "The /challenge command, settings and welcome message. Library used by StreamWizard challenges.",
+  "authors": ["StreamWizard"],
+  "contact": {
+    "homepage": "https://streamwizard.org",
+    "sources": "https://github.com/streamwizard/minecraft-challenges"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "minecraft": "~${minecraftVersion}",
+    "java": ">=${javaVersion}",
+    "fabric-api": "*"
+  },
+  "custom": {
+    "modmenu": { "badges": ["library"] }
+  }
+}

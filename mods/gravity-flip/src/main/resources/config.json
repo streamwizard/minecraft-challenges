@@ -1,0 +1,15 @@
+{
+  "flip": {
+    "chance": 100,
+    "cooldown-seconds": 0,
+    "directions": ["down", "up", "north", "south", "east", "west"]
+  },
+  "damage": {
+    "fall": true
+  },
+  "effects": {
+    "title": true,
+    "sound": true
+  },
+  "intro": true
+}
