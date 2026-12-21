@@ -32,8 +32,10 @@ Thumbs.db
 /dev/data/
 /dev/staging/
 
-# Private maintainer notes for AI agents
+# Private maintainer notes and local tool state for AI agents
 CLAUDE.local.md
+.claude/
+.playwright-mcp/
 
 # Python
 __pycache__/
