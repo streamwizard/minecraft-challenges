@@ -8,5 +8,5 @@ plugins {
     id("challenge.fabric-base")
 }
 
-version = "1.0.0"
+version = "1.1.0"
 base.archivesName = "streamwizard-gravity"

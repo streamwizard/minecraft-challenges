@@ -20,7 +20,7 @@ Gravity.of(player);                  // which way they fall now
 ```
 
 `/gravity <direction> [players]` is a test command for ops. Gravity is saved with the player and
-cleared on death.
+cleared on death. With gravity up, 64 blocks over the build limit is a void, like 64 blocks under the world.
 
 ## How it works
 

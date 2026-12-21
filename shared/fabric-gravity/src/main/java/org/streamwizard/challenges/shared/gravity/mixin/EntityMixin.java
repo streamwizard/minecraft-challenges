@@ -58,6 +58,21 @@ public abstract class EntityMixin implements LocalSpeed {
     @Shadow
     private boolean onGroundNoBlocks;
 
+    @Shadow
+    protected abstract void onBelowWorld();
+
+    /**
+     * The void above: with gravity up, 64 blocks over the build limit hurts like 64 blocks under
+     * the world. Without it you fall into the sky forever.
+     */
+    @Inject(method = "checkBelowWorld", at = @At("HEAD"))
+    private void swgravity$voidAbove(final CallbackInfo ci) {
+        Entity self = (Entity) (Object) this;
+        if (Gravity.of(self) == Direction.UP && self.getY() > self.level().getMaxY() + 64) {
+            this.onBelowWorld();
+        }
+    }
+
     /** The movement asked for in the current move() call, before collision cut it short. */
     @Unique
     private Vec3 swgravity$wantedMove = Vec3.ZERO;

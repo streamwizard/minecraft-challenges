@@ -19,6 +19,7 @@ Every player needs the mod, and so does the server.
 - Walls become floors. The sky becomes a pit. Your screen turns with you.
 - Beat the Ender Dragon to win.
 - Die and you respawn with normal gravity.
+- Fall too far without landing (256 blocks, or 64 blocks past the top of the world) and the void gets you, like falling under the world.
 
 Ops get a welcome message with the rules the first time they join, and a line with Start, Settings and All commands buttons every time after that.
 
@@ -30,14 +31,15 @@ A big title shows your new direction. Each player has their own gravity, and eve
 |---|---|
 | `/challenge start` | Start the challenge |
 | `/challenge stop` | Stop the challenge. Everyone's gravity goes back to normal |
-| `/challenge flip [player]` | Test: flip gravity now. Works without starting |
 | `/challenge set [category] [setting] [value]` | Change settings, see below |
 | `/challenge reset` | Start the game over. Everyone's gravity goes back to normal first |
 | `/challenge intro` | Show the welcome message again |
 | `/challenge help` | Show all commands. `/challenge` on its own does the same |
-| `/gravity <direction> [players]` | Set gravity by hand: `down`, `up`, `north`, `south`, `east` or `west` |
+| `/flip [players] [direction]` | Test: flip gravity now, with title and sound. `/flip`, `/flip north`, `/flip Steve up`, `/flip @a random`. Works without starting |
+| `/flip reset [players]` | Test: back to normal gravity |
+| `/gravity <direction> [players]` | Set gravity by hand, without title or sound |
 
-Ops only. Press Tab at every word: each suggestion has a tooltip that says what it does.
+Ops only. Press Tab at every word: `/challenge` suggestions have a tooltip that says what they do.
 
 The challenge keeps running after a restart until you stop it.
 
@@ -59,6 +61,7 @@ Change settings in game with `/challenge set <category> <setting> <value>`. They
 | `flip` | `cooldown` | `0` | Seconds after a flip before your gravity can flip again |
 | `flip` | `directions` | all six | Directions gravity can flip to, comma separated |
 | `damage` | `fall` | `on` | Fall damage |
+| `damage` | `void` | `256` | Fall this many blocks without landing and the void gets you. `off` lets you fall forever |
 | `effects` | `title` | `on` | Big title with the new direction |
 | `effects` | `sound` | `on` | Sound on a flip |
 | `general` | `intro` | `on` | Welcome message for ops: the rules on their first join, start buttons on every join |

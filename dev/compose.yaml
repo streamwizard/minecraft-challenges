@@ -11,6 +11,8 @@ x-server: &server
   tty: true
   stdin_open: true
   restart: "no"
+  # Time to save the world on stop. Docker's 10 second default can cut a save short.
+  stop_grace_period: 1m
 
 x-env: &env
   EULA: "TRUE"                       # you accept the Minecraft EULA by running this

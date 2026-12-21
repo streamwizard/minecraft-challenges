@@ -31,12 +31,24 @@ final class FlipGame implements Game {
         }
     }
 
+    /** Falling too far without landing: the void gets you, like under the world. */
+    @Override
+    public void tick() {
+        int limit = mod.config().getInt("damage.void-after");
+        if (limit <= 0) return;
+        for (ServerPlayer player : mod.server().getPlayerList().getPlayers()) {
+            if (!Gravity.isNormal(player) && player.fallDistance > limit) {
+                player.hurtServer(player.level(), player.damageSources().fellOutOfWorld(), 4.0F);
+            }
+        }
+    }
+
     void brokeBlock(ServerPlayer player) {
         if (player.isSpectator()) return;
         if (mod.randomPercent() >= mod.config().getInt("flip.chance")) return;
         int now = mod.server().getTickCount();
         Integer last = lastFlip.get(player.getUUID());
         if (last != null && now - last < mod.config().getInt("flip.cooldown-seconds") * 20) return;
-        if (mod.flip(player)) lastFlip.put(player.getUUID(), now);
+        if (mod.flipRandom(player)) lastFlip.put(player.getUUID(), now);
     }
 }

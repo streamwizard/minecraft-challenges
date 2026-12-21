@@ -5,7 +5,8 @@
     "directions": ["down", "up", "north", "south", "east", "west"]
   },
   "damage": {
-    "fall": true
+    "fall": true,
+    "void-after": 256
   },
   "effects": {
     "title": true,
